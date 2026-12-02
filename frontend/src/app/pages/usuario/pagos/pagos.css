@@ -1,0 +1,4 @@
+    .stat { display: flex; flex-direction: column; gap: 6px; } .stat small { color: var(--muted); } .stat b { font-family: var(--head); font-size: 1.3rem; }
+    .pasos { margin: 0 0 16px; padding-left: 20px; color: var(--muted); font-size: .92rem; } .pasos li { margin: 4px 0; }
+    .lg { height: 48px; }
+  

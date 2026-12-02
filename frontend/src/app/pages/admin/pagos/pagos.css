@@ -1,0 +1,8 @@
+    .tc { margin-left: 6px; }
+    .comp { display: flex; flex-direction: column; gap: 4px; }
+    .thumb { display: flex; align-items: center; justify-content: center; gap: 8px; height: 96px; border: 1px dashed #B8C6DD; border-radius: 12px; background: #F6F9FE; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+    .thumb:hover { background: #EAF1FE; }
+  
+
+.auto { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; }
+.auto mat-icon { width: 15px; height: 15px; font-size: 15px; }

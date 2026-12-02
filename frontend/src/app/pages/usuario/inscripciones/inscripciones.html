@@ -1,0 +1,22 @@
+    <app-ph titulo="Mis inscripciones" sub="Lo que tenés activo en el complejo." />
+    @if (mi.yo(); as u) {
+      <div class="grid g2">
+        @for (i of u.inscripciones; track i.id) {
+          <article class="card act">
+            @if (i.actividad; as a) {
+              <div class="ch"><h3>{{ a.nombre }}</h3></div>
+              <ul class="meta"><li><mat-icon>schedule</mat-icon>{{ h(a) }}</li><li><mat-icon>stadium</mat-icon>{{ a.espacio }}</li><li><mat-icon>person</mat-icon>Prof. {{ a.profesor || '—' }}</li></ul>
+            } @else if (i.servicio === 'pileta') {
+              <div class="ch"><h3>Pileta</h3><app-chip [tono]="pileta()?.abierta ? 'ok' : 'gray'">{{ pileta()?.abierta ? 'Temporada abierta' : 'Temporada cerrada' }}</app-chip></div>
+              <ul class="meta"><li><mat-icon>sell</mat-icon>{{ i.planNombre }}</li>@if (pileta(); as t) { <li><mat-icon>event</mat-icon>Del {{ f(t.inicio) }} al {{ f(t.fin) }}</li> }</ul>
+              @if (i.integrantes.length) { <p class="sm m0"><b>Integrantes:</b> {{ i.integrantes.join(' · ') }}</p> }
+            } @else {
+              <div class="ch"><h3>Colonia de verano</h3><app-chip tono="ok">Inscripto/a</app-chip></div>
+              <ul class="meta">@if (colonia(); as t) { <li><mat-icon>event</mat-icon>Del {{ f(t.inicio) }} al {{ f(t.fin) }}</li> }<li><mat-icon>child_care</mat-icon>{{ i.hermanos }} chico(s)</li></ul>
+            }
+          </article>
+        } @empty { <div class="card"><app-vacio>No tenés inscripciones.</app-vacio></div> }
+      </div>
+      <p class="muted sm mt">Para sumarte a otra actividad, acercate a administración o hablá con el profe.</p>
+    } @else { <div class="card">@if (mi.error()) { <app-vacio>{{ mi.error() }}</app-vacio> } @else { <app-cargando /> }</div> }
+  

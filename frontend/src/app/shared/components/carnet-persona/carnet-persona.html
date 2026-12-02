@@ -1,0 +1,4 @@
+    <app-carnet [tipo]="tipo()" [nombre]="apellido().toUpperCase() + ', ' + nombre()" [dniNum]="dni()"
+      [etiqueta]="servicio() === 'actividad' ? 'Actividades' : 'Plan'" [detalle]="detalle()" [token]="token()"
+      [numero]="'N° ' + id().toString().padStart(6, '0')" [habilitado]="habilitado()" [leyenda]="leyenda()" />
+  

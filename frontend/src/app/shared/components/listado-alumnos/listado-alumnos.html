@@ -1,0 +1,12 @@
+    <div class="doc-head"><img src="/escudo.svg" alt=""><div><small>Municipalidad de San Miguel de Tucumán · Complejo Deportivo Ledesma</small>
+      <h3 class="m0">Listado de alumnos · {{ a().nombre }}</h3><small>{{ a().horario }} · {{ a().espacio }} · Prof. {{ a().profesor || '—' }} · {{ hoy }}</small></div></div>
+    @if (alumnos().length) {
+      <div class="tw flat"><table class="t">
+        <thead><tr><th>#</th><th>Apellido y nombre</th><th>DNI</th><th>Edad</th><th>Teléfono</th><th>Pago</th></tr></thead>
+        <tbody>@for (u of alumnos(); track u.id; let i = $index) {
+          <tr><td>{{ i + 1 }}</td><td>{{ u.apellido }}, {{ u.nombre }}</td><td class="mono">{{ dniFmt(u.dni) }}</td><td>{{ u.edad }}</td><td>{{ u.telefono }}</td><td><app-estado [estado]="u.estado" /></td></tr>
+        }</tbody>
+      </table></div>
+      <p class="muted sm">Total: {{ alumnos().length }} alumnos.</p>
+    } @else { <app-vacio>Sin alumnos.</app-vacio> }
+  

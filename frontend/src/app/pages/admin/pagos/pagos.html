@@ -1,0 +1,92 @@
+    <app-ph titulo="Pagos" sub="Cuota básica del mes (la pagan todos e incluye las actividades) y pagos de pileta y colonia." />
+    <nav mat-tab-nav-bar [tabPanel]="panel" class="tabs-top" mat-stretch-tabs="false">
+      @for (t of tabs(); track t.id) {
+        <a mat-tab-link [routerLink]="['/admin/pagos', t.id]" [active]="tab() === t.id">{{ t.texto }} <span class="chip gray tc">{{ t.n }}</span></a>
+      }
+    </nav>
+    <mat-tab-nav-panel #panel>
+      @switch (tab()) {
+        @case ('aprobar') {
+          @if (comprobantes().length) {
+            <div class="grid g3">
+              @for (c of comprobantes(); track c.id) {
+                <article class="card comp">
+                  <button class="thumb" (click)="ver(c)" [attr.aria-label]="'Ver comprobante de ' + c.persona.nombre">
+                    <mat-icon>{{ c.esPdf ? 'picture_as_pdf' : 'image' }}</mat-icon><span>Ver comprobante</span>
+                  </button>
+                  <a [routerLink]="['/admin/personas', c.persona.id]"><strong>{{ c.persona.apellido }}, {{ c.persona.nombre }}</strong></a>
+                  <small class="muted block">DNI {{ dniFmt(c.persona.dni) }} · {{ c.detalle }}</small>
+                  <dl class="dl2"><dt>Declaró</dt><dd>{{ p(c.monto) }}</dd><dt>Corresponde</dt><dd>{{ p(c.corresponde) }}</dd><dt>Fecha del pago</dt><dd>{{ f(c.fecha) }}</dd></dl>
+                  @if (c.monto !== c.corresponde) { <div class="alert warn m0"><mat-icon>warning</mat-icon><span>El importe no coincide.</span></div> }
+                  <div class="cf">
+                    <button mat-stroked-button class="btn-bad" (click)="rechazar(c)"><mat-icon>close</mat-icon> Rechazar</button>
+                    <button mat-flat-button class="btn-ok" (click)="aprobar(c)"><mat-icon>check</mat-icon> Aprobar</button>
+                  </div>
+                </article>
+              }
+            </div>
+          } @else { <div class="card"><app-vacio>No hay comprobantes para revisar. ¡Todo al día!</app-vacio></div> }
+        }
+        @case ('talonario') {
+          <div class="alert info"><mat-icon>info</mat-icon><span>La <b>cuota básica</b> ({{ p(cuotaBase()) }} por mes) la paga cada persona inscripta, e incluye todas sus actividades. Se cobra en el complejo y acá se marca si pagó. No pagan: personas con discapacidad o autorizadas por el director.</span></div>
+          <div class="toolbar">
+            <mat-form-field class="search"><mat-icon matPrefix>search</mat-icon><input matInput placeholder="Buscar por DNI o apellido" [ngModel]="q()" (ngModelChange)="q.set($event); pagina.set(1)" maxlength="80"></mat-form-field>
+            <mat-form-field><mat-label>Mostrar</mat-label>
+              <mat-select [ngModel]="filtroPago()" (ngModelChange)="filtroPago.set($event); pagina.set(1)">
+                <mat-option value="nopago">No pagaron</mat-option><mat-option value="pago">Pagaron</mat-option><mat-option value="">Todos</mat-option>
+              </mat-select></mat-form-field>
+            <mat-form-field><mat-label>Actividad</mat-label>
+              <mat-select [ngModel]="filtroAct()" (ngModelChange)="filtroAct.set($event); pagina.set(1)">
+                <mat-option [value]="0">Todas las personas</mat-option>
+                @for (a of actividades(); track a.id) { <mat-option [value]="a.id">{{ a.nombre }}</mat-option> }
+              </mat-select></mat-form-field>
+            <button mat-stroked-button (click)="nuevoMes()"><mat-icon>event_repeat</mat-icon> Empezar mes nuevo</button>
+            <small class="muted auto"><mat-icon>schedule</mat-icon> Se reinicia solo el 1° de cada mes</small>
+          </div>
+          <div class="tw"><table class="t">
+            <thead><tr><th>Persona</th><th>Está en</th><th>Cuota</th><th>Estado</th><th class="r">¿Pagó el mes?</th></tr></thead>
+            <tbody>
+              @for (x of filas(); track x.inscripcionId) {
+                <tr><td><a [routerLink]="['/admin/personas', x.personaId]"><strong>{{ x.apellido }}, {{ x.nombre }}</strong></a><small class="block">DNI {{ dniFmt(x.dni) }}</small></td>
+                  <td>{{ x.detalle }}</td><td class="nowrap">{{ p(x.total) }}</td><td><app-estado [estado]="x.estado" /></td>
+                  <td class="r"><app-pago-mes [pago]="x.pagoMes" (cambio)="pagoMes(x, $event)" /></td></tr>
+              } @empty {
+                <tr><td colspan="5">
+                  @if (cargandoLista()) { <app-cargando /> }
+                  @else { <app-vacio>{{ filtroPago() === 'nopago' && !q() ? '¡Todos pagaron el mes!' : 'Sin resultados.' }}</app-vacio> }
+                </td></tr>
+              }
+            </tbody>
+          </table>
+          <mat-paginator [length]="total()" [pageIndex]="pagina() - 1" [pageSize]="porPagina()" [pageSizeOptions]="[25, 50, 100]" (page)="cambiarPagina($event)" [disabled]="cargandoLista()" aria-label="Páginas" />
+          </div>
+        }
+        @default {
+          <div class="toolbar">
+            <mat-form-field class="search"><mat-icon matPrefix>search</mat-icon><input matInput placeholder="Buscar por DNI o apellido" [ngModel]="q()" (ngModelChange)="q.set($event); pagina.set(1)" maxlength="80"></mat-form-field>
+          </div>
+          @if (filas().length || cargandoLista()) {
+            <div class="tw"><table class="t">
+              <thead><tr><th>Persona</th><th>Servicio</th><th>Importe</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+              <tbody>
+                @for (x of filas(); track x.inscripcionId) {
+                  <tr>
+                    <td><a [routerLink]="['/admin/personas', x.personaId]"><strong>{{ x.apellido }}, {{ x.nombre }}</strong></a><small class="block">{{ x.telefono }}</small></td>
+                    <td>{{ x.detalle }}</td><td class="nowrap">{{ p(x.total) }}</td>
+                    <td class="nowrap">@if (x.estado === 'pendiente') { — } @else { {{ f(x.vence) }} <small>{{ cuando(x.vence) }}</small> }</td>
+                    <td><app-estado [estado]="x.estado" /></td>
+                    <td class="r nowrap">
+                      @if (tab() !== 'aldia') { <button mat-button (click)="avisar(x)"><mat-icon>chat</mat-icon> Avisar</button> }
+                      <button mat-flat-button (click)="pagar(x)">Registrar pago</button>
+                    </td>
+                  </tr>
+                } @empty { <tr><td colspan="6"><app-cargando /></td></tr> }
+              </tbody>
+            </table>
+            <mat-paginator [length]="total()" [pageIndex]="pagina() - 1" [pageSize]="porPagina()" [pageSizeOptions]="[25, 50, 100]" (page)="cambiarPagina($event)" [disabled]="cargandoLista()" aria-label="Páginas" />
+            </div>
+          } @else { <div class="card"><app-vacio>{{ q() ? 'Sin resultados.' : 'No hay personas en este estado.' }}</app-vacio></div> }
+        }
+      }
+    </mat-tab-nav-panel>
+  

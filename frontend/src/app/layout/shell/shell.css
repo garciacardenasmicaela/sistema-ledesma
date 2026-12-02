@@ -1,0 +1,26 @@
+    :host { display: flex; flex-direction: column; height: 100vh; }
+    .hdr { position: relative; z-index: 3; background: var(--navy); color: #fff; gap: 14px; height: 64px; padding: 0 20px; }
+    .hdr button { color: #fff; }
+    .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; min-width: 0; }
+    .brand .iso { width: 36px; height: 36px; background: #fff; border-radius: 9px; padding: 3px; }
+    .brand span { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand small { font-size: .68rem; color: #9FC3FF; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .brand strong { font-family: var(--head); font-size: 1.02rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp { flex: 1; }
+    .role { background: var(--sun); color: var(--ink); font-weight: 700; font-size: .78rem; padding: 4px 12px; border-radius: 999px; }
+    .who { color: #D7E5FF !important; font-weight: 500; }
+    .cont { flex: 1; background: var(--bg); }
+    .side { width: 250px; border-right: 1px solid var(--line); background: #fff; padding: 12px; }
+    .side-who { display: none; padding: 6px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+    .side-who b { display: block; } .side-who small { color: var(--muted); }
+    h4 { margin: 16px 10px 6px; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+    h4:first-of-type { margin-top: 4px; }
+    .side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--ink); font-weight: 500; font-size: .92rem; text-decoration: none; }
+    .side a:hover { background: var(--bg); }
+    .side a.on { background: #E6F0FF; color: var(--blue); font-weight: 700; }
+    .side a mat-icon { width: 20px; height: 20px; font-size: 20px; flex: none; }
+    .side .n { margin-left: auto; background: var(--bad); color: #fff; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 0 7px; line-height: 1.6; }
+    .main { padding: 28px 32px 64px; max-width: 1260px; margin: 0 auto; }
+    @media (max-width: 1000px) { .side-who { display: block; } .main { padding: 20px 16px 48px; } }
+    @media (max-width: 760px) { .role, .whon { display: none; } .brand strong { font-size: .9rem; } }
+  

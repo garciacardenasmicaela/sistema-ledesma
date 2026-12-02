@@ -1,0 +1,9 @@
+/* Estilos propios de este componente (los comunes están en src/styles) */
+tbody.atenuado { opacity: .5; transition: opacity .15s; }
+mat-paginator { border-top: 1px solid var(--line); border-radius: 0 0 var(--r) var(--r); }
+
+.ck { width: 44px; }
+.sp { flex: 1; }
+td.r.nowrap { display: flex; gap: 6px; justify-content: flex-end; }
+td.r .mdc-button mat-icon { margin-right: 4px; }
+

@@ -1,0 +1,28 @@
+    <app-ph titulo="Actividades" [sub]="todas().length + ' actividades en el complejo'">
+      <button mat-flat-button (click)="editar(null)"><mat-icon>add</mat-icon> Nueva actividad</button>
+    </app-ph>
+    <mat-tab-group [selectedIndex]="tab()" (selectedIndexChange)="tab.set($event)" mat-stretch-tabs="false" class="tabs-top">
+      <mat-tab [label]="'Todas (' + todas().length + ')'" />
+      <mat-tab [label]="'Internas (' + cuenta('interna') + ')'" />
+      <mat-tab [label]="'Externas (' + cuenta('externa') + ')'" />
+    </mat-tab-group>
+    <p class="muted sm" style="margin-top:-4px">Internas: las dictan profes de la Dirección de Deportes. Externas: profes que piden un espacio en el complejo. Las actividades están incluidas en la cuota básica mensual de cada persona.</p>
+    <div class="grid g3">
+      @for (a of lista(); track a.id) {
+        <article class="card act">
+          <div class="ch"><h3>{{ a.nombre }}</h3><span class="tag" [class]="a.tipo === 'interna' ? 'int' : 'ext'">{{ a.tipo === 'interna' ? 'Interna' : 'Externa' }}</span></div>
+          <ul class="meta">
+            <li><mat-icon>person</mat-icon>{{ a.profesor || 'Sin profesor' }}</li>
+            <li><mat-icon>schedule</mat-icon>{{ a.horario }}</li>
+            <li><mat-icon>stadium</mat-icon>{{ a.espacio }}</li>
+          </ul>
+          <div class="cupo"><span>Inscriptos</span><b>{{ a.inscriptos }} / {{ a.cupo }}</b></div>
+          <i class="pbar"><b [style.width.%]="pct(a)" [class.hi]="pct(a) >= 85" [class.full]="pct(a) >= 100"></b></i>
+          <div class="cf">
+            <button mat-stroked-button (click)="alumnos(a)"><mat-icon>group</mat-icon> Alumnos</button>
+            <button mat-stroked-button (click)="editar(a)"><mat-icon>edit</mat-icon> Editar</button>
+          </div>
+        </article>
+      } @empty { <div class="card"><app-vacio>No hay actividades.</app-vacio></div> }
+    </div>
+  

@@ -1,0 +1,47 @@
+    <div class="pub">
+      <header class="top">
+        <img src="/escudo.svg" alt="" class="iso">
+        <span><small>Municipalidad de San Miguel de Tucumán</small><b>Dirección de Deportes y Recreación</b></span>
+      </header>
+      <main class="stage">
+        <form class="lcard" (ngSubmit)="entrar()">
+          <p class="sys">Sistema de gestión</p>
+          <h1>Complejo Deportivo Ledesma</h1>
+          <p class="muted desc">Ingresá con tu DNI o usuario y tu clave.</p>
+
+          <mat-button-toggle-group [value]="acceso()" (change)="acceso.set($event.value)" class="seg" aria-label="Tipo de acceso" [hideSingleSelectionIndicator]="true">
+            <mat-button-toggle value="usuario">Usuario</mat-button-toggle>
+            <mat-button-toggle value="profesor">Profesor</mat-button-toggle>
+            <mat-button-toggle value="admin">Administración</mat-button-toggle>
+          </mat-button-toggle-group>
+          <p class="rdesc">{{ a[acceso()].desc }}</p>
+
+          <div class="campos">
+          <mat-form-field>
+            <mat-label>{{ a[acceso()].etiqueta }}</mat-label>
+            <input matInput name="usuario" [(ngModel)]="usuario" autocomplete="username" [placeholder]="a[acceso()].ph"
+                   [attr.inputmode]="a[acceso()].num ? 'numeric' : 'text'">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Clave</mat-label>
+            <input matInput name="clave" [(ngModel)]="clave" [type]="ver() ? 'text' : 'password'" autocomplete="current-password">
+            <button mat-icon-button matSuffix type="button" (click)="ver.set(!ver())" [attr.aria-label]="ver() ? 'Ocultar clave' : 'Ver clave'">
+              <mat-icon>{{ ver() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+          </div>
+
+          @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
+          <button mat-flat-button class="lg" [disabled]="cargando()">
+            @if (cargando()) { <mat-spinner diameter="20" /> } @else { Ingresar }
+          </button>
+          <p class="fine">¿Olvidaste tu clave? Pedí una nueva en la administración del complejo. No hay registro público.</p>
+          @if (contacto(); as c) {
+            @if (c.telefono || c.horario) {
+              <p class="fine">@if (c.telefono) { Tel: {{ c.telefono }} } @if (c.telefono && c.horario) { · } {{ c.horario }}</p>
+            }
+          }
+        </form>
+      </main>
+    </div>
+  

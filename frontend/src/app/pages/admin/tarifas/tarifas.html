@@ -1,0 +1,58 @@
+<app-ph titulo="Tarifas y descuentos" sub="Cambiá un monto y tocá Guardar: se aplica a las próximas inscripciones y cobros." />
+@if (cat(); as c) {
+  <div class="grid tg">
+    <app-card titulo="Tarifas" sub="Monto en pesos">
+      <ul class="tarifas" role="list">
+        @for (t of c.tarifas; track t.codigo) {
+          <li [class.cambio]="cambios()[t.codigo] !== undefined">
+            <label [for]="'t-' + t.codigo">{{ t.concepto }}</label>
+            <span class="monto"><span class="pre">$</span>
+              <input #inp [id]="'t-' + t.codigo" inputmode="numeric" autocomplete="off" [value]="miles(monto(t.codigo, t.precio))"
+                (input)="escribir(t.codigo, inp.value, inp)" (focus)="inp.select()"></span>
+          </li>
+        }
+      </ul>
+      <div class="acc">
+        @if (hayCambios()) { <button mat-button (click)="descartar()">Descartar</button> }
+        <button mat-flat-button (click)="guardar()" [disabled]="guardando() || !hayCambios()"><mat-icon>check</mat-icon> {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}</button>
+      </div>
+      <p class="muted xs m0">Colonia: si va 1 chico paga la tarifa de 1 chico; si van 2 o más hermanos, cada uno paga la tarifa de hermanos.</p>
+    </app-card>
+
+    <app-card titulo="Descuentos" sub="Aparecen para elegir al inscribir y al cobrar">
+      <ul class="desc" role="list">
+        @for (d of descuentos(); track d.codigo) {
+          @if (editando() === d.codigo) {
+            <li class="form"><ng-container *ngTemplateOutlet="formDesc" /></li>
+          } @else {
+            <li>
+              <span class="pct">{{ d.pct === 100 ? 'Gratis' : d.pct + '%' }}</span>
+              <span class="tx"><strong>{{ d.nombre }}</strong>@if (d.requisito) { <small class="muted">Presenta: {{ d.requisito }}</small> }</span>
+              <button mat-icon-button (click)="editar(d)" aria-label="Editar descuento"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button (click)="borrar(d)" aria-label="Borrar descuento"><mat-icon>delete</mat-icon></button>
+            </li>
+          }
+        } @empty { <li class="muted">No hay descuentos cargados.</li> }
+        @if (editando() === '') { <li class="form"><ng-container *ngTemplateOutlet="formDesc" /></li> }
+      </ul>
+      @if (editando() === null) { <button mat-stroked-button (click)="nuevo()"><mat-icon>add</mat-icon> Agregar descuento</button> }
+      <p class="muted xs">Las personas con discapacidad o autorizadas por el director no pagan (no hace falta un descuento).</p>
+    </app-card>
+  </div>
+}
+
+<ng-template #formDesc>
+  <div class="fd">
+    <mat-form-field class="nom" subscriptSizing="dynamic"><mat-label>De qué se trata</mat-label>
+      <input matInput [(ngModel)]="form.nombre" maxlength="80" placeholder="Ej: Afiliados a tal gremio"></mat-form-field>
+    <mat-form-field class="pc" subscriptSizing="dynamic"><mat-label>Descuento</mat-label>
+      <input matInput type="number" min="1" max="100" [(ngModel)]="form.pct"><span matTextSuffix>%</span></mat-form-field>
+    <mat-form-field class="nom" subscriptSizing="dynamic"><mat-label>Qué tiene que presentar (opcional)</mat-label>
+      <input matInput [(ngModel)]="form.requisito" maxlength="200" placeholder="Ej: Carnet de afiliado"></mat-form-field>
+    <div class="acc">
+      <button mat-button (click)="editando.set(null)">Cancelar</button>
+      <button mat-flat-button (click)="guardarDescuento()"><mat-icon>check</mat-icon> Guardar</button>
+    </div>
+    @if (form.pct >= 100) { <p class="muted xs m0">Con 100 % se pide quién lo autoriza al inscribir.</p> }
+  </div>
+</ng-template>

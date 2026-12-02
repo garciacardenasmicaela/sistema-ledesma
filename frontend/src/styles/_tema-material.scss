@@ -1,0 +1,63 @@
+@use '@angular/material' as mat;
+
+/* Tema de Angular Material con los colores del diseño original */
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, tertiary: mat.$blue-palette, theme-type: light),
+    typography: (plain-family: 'Inter', brand-family: 'Plus Jakarta Sans'),
+    density: 0,
+  ));
+  // Colores del diseño original (maqueta)
+  @include mat.theme-overrides((
+    primary: #0966F8,
+    on-primary: #fff,
+    primary-container: #E6F0FF,
+    on-surface: #1B2540,
+    on-surface-variant: #5B6783,
+    surface: #ffffff,
+    surface-container: #F3F6FB,
+    surface-container-low: #F7F9FD,
+    surface-container-high: #EEF2F9,
+    surface-container-highest: #E8EDF6,
+    outline: #C9D4E8,
+    outline-variant: #DDE5F2,
+  ));
+  // Botones como .btn de la maqueta: 40px, bordes de 8px, texto semibold
+  @include mat.button-overrides((
+    filled-container-shape: 8px, filled-container-height: 40px, filled-label-text-weight: 600, filled-horizontal-padding: 16px,
+    outlined-container-shape: 8px, outlined-container-height: 40px, outlined-label-text-weight: 600, outlined-horizontal-padding: 16px,
+    outlined-outline-color: #DDE5F2, outlined-label-text-color: #1B2540,
+    text-container-shape: 8px, text-container-height: 40px, text-label-text-weight: 600,
+    protected-container-shape: 8px,
+  ));
+  // Campos como .fld: etiqueta arriba, borde gris claro, 42px
+  @include mat.form-field-overrides((
+    container-height: 42px,
+    container-vertical-padding: 9px,
+    outlined-container-shape: 8px,
+    outlined-outline-color: #C9D4E8,
+    outlined-hover-outline-color: #9FB2D3,
+    outlined-focus-outline-color: #0966F8,
+    outlined-focus-outline-width: 1px,
+    outlined-label-text-color: #1B2540,
+    outlined-hover-label-text-color: #1B2540,
+    outlined-focus-label-text-color: #1B2540,
+    outlined-label-text-size: 0.86rem,
+    outlined-label-text-weight: 600,
+    outlined-input-text-placeholder-color: #8C98B2,
+  ));
+  @include mat.tabs-overrides((
+    active-indicator-color: #0966F8, active-focus-indicator-color: #0966F8, active-hover-indicator-color: #0966F8,
+    active-label-text-color: #0966F8, active-focus-label-text-color: #0966F8, active-hover-label-text-color: #0966F8,
+    inactive-label-text-color: #5B6783, label-text-weight: 600, label-text-size: 0.92rem, container-height: 44px, divider-color: #DDE5F2,
+  ));
+  @include mat.dialog-overrides((container-shape: 14px, subhead-font: 'Plus Jakarta Sans', subhead-weight: 800));
+  @include mat.snack-bar-overrides((container-color: #1B2540, container-shape: 10px));
+  @include mat.select-overrides((panel-background-color: #fff));
+  @include mat.autocomplete-overrides((background-color: #fff));
+  @include mat.menu-overrides((container-color: #fff, container-shape: 10px));
+  @include mat.button-toggle-overrides((shape: 10px, height: 40px, divider-color: #DDE5F2, selected-state-background-color: #E6F0FF, selected-state-text-color: #0966F8, label-text-weight: 600));
+  @include mat.checkbox-overrides((selected-icon-color: #0966F8, selected-focus-icon-color: #0966F8, selected-hover-icon-color: #0966F8, unselected-icon-color: #B4C3DD));
+  @include mat.radio-overrides((selected-icon-color: #0966F8, selected-focus-icon-color: #0966F8, selected-hover-icon-color: #0966F8, unselected-icon-color: #B4C3DD));
+}

@@ -1,0 +1,18 @@
+    <h2 mat-dialog-title>Editar datos</h2>
+    <mat-dialog-content>
+      <div class="fg">
+        <mat-form-field class="full"><mat-label>Domicilio</mat-label><input matInput [(ngModel)]="m.domicilio" name="dom"></mat-form-field>
+        <mat-form-field><mat-label>Obra social</mat-label><input matInput [(ngModel)]="m.obraSocial" name="os" [matAutocomplete]="os">
+          <mat-autocomplete #os="matAutocomplete">@for (o of catalogo.catalogo()?.obrasSociales ?? []; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-autocomplete></mat-form-field>
+        <mat-form-field><mat-label>Teléfono</mat-label><input matInput [(ngModel)]="m.telefono" name="tel"></mat-form-field>
+        <mat-form-field><mat-label>¿De quién es el teléfono?</mat-label>
+          <mat-select [(ngModel)]="m.telefonoDe" name="de">@for (t of telDe; track t) { <mat-option [value]="t">{{ t }}</mat-option> }</mat-select></mat-form-field>
+      </div>
+      <p class="err">{{ error() }}</p>
+      <p class="muted sm m0">El nombre, el DNI y la fecha de nacimiento no se pueden cambiar desde acá.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>Cancelar</button>
+      <button mat-flat-button (click)="guardar()">Guardar</button>
+    </mat-dialog-actions>
+  

@@ -1,0 +1,18 @@
+    <div class="res" [class]="tono()">
+      <mat-icon class="ico">{{ tono() === 'bad' ? 'block' : 'check_circle' }}</mat-icon>
+      <div class="big">{{ titulo() }}</div>
+      @if (r().persona; as p) {
+        <div class="nom">{{ p.apellido }}, {{ p.nombre }}</div>
+        <div class="dni">DNI {{ dniFmt(p.dni) }}</div>
+        <ul>
+          @for (i of r().inscripciones ?? []; track $index) {
+            <li>{{ i.detalle }} · <b>{{ estados[i.estado].texto }}</b>@if (i.vence) { <span> · vence {{ f(i.vence) }}</span> }</li>
+          }
+        </ul>
+      } @else if (r().valido) {
+        <p class="sub">Ingresá con una cuenta del complejo para ver los datos de la persona.</p>
+      } @else {
+        <p class="sub">{{ r().mensaje }}</p>
+      }
+    </div>
+  

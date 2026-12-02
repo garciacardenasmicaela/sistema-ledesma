@@ -1,0 +1,18 @@
+.caja { max-width: 480px; display: grid; gap: 16px; }
+#lector { border-radius: 16px; overflow: hidden; background: #000; }
+.lg { height: 52px; font-size: 1rem; }
+
+/* tarjeta de conexión / padrón */
+.estado { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.estado > mat-icon { width: 36px; height: 36px; font-size: 22px; border-radius: 10px; display: grid; place-items: center; background: #E7F6EE; color: #1E7B45; flex: none; }
+.estado.offline > mat-icon { background: #FFF4D6; color: #8A5A00; }
+.estado .tx { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.estado small { color: var(--muted); font-size: .8rem; }
+
+.verificando { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-weight: 600; color: var(--muted); }
+.gira { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.instalar { border-style: dashed; }
+.ayuda { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--bg); font-size: .88rem; }
+.ayuda mat-icon { color: var(--blue); }

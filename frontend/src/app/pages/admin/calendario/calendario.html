@@ -1,0 +1,43 @@
+    <app-ph titulo="Calendario semanal" [sub]="sem() ? 'Semana del ' + f(sem()!.lunes) + ' al ' + f(sem()!.sabado) : ''">
+      <button mat-icon-button (click)="mover(-7)" aria-label="Semana anterior"><mat-icon>chevron_left</mat-icon></button>
+      <button mat-stroked-button (click)="ir(hoy)">Esta semana</button>
+      <button mat-icon-button (click)="mover(7)" aria-label="Semana siguiente"><mat-icon>chevron_right</mat-icon></button>
+      <mat-form-field class="esp"><mat-label>Espacio</mat-label>
+        <mat-select [ngModel]="espacio()" (ngModelChange)="espacio.set($event)"><mat-option [value]="0">Todos los espacios</mat-option>
+          @for (e of catalogo.catalogo()?.espacios ?? []; track e.id) { <mat-option [value]="e.id">{{ e.nombre }}</mat-option> }</mat-select></mat-form-field>
+      <button mat-flat-button (click)="nueva()"><mat-icon>add</mat-icon> Nueva actividad</button>
+    </app-ph>
+    @if (!movil()) {
+      <div class="calw"><div class="cal">
+        <div class="hd"></div>
+        @for (c of dias(); track c.fecha) { <div class="hd" [class.hoy]="c.fecha === hoy">{{ txt[c.codigo] }}<small>{{ fc(c.fecha) }}</small></div> }
+        <div class="hrs" [style.height.px]="alto">@for (h of horas; track h) { <span [style.top.px]="(h - H0) * PX">{{ h.toString().padStart(2, '0') }}:00</span> }</div>
+        @for (c of dias(); track c.fecha) {
+          <div class="dcol" [style.height.px]="alto">
+            @for (e of c.ev; track e.tipo + e.id) {
+              <button class="ev" [class]="e.tipo === 'alquiler' ? 'alq' : 'c' + idx(e.espacioId)" (click)="abrir(e)"
+                [style.top.px]="top(e)" [style.height.px]="largo(e)" [style.left]="'calc(' + (e.lane * 100 / e.n) + '% + 3px)'" [style.width]="'calc(' + (100 / e.n) + '% - 6px)'">
+                <b>{{ e.titulo }}</b><small>{{ e.desde }}–{{ e.hasta }} · {{ e.sub }}</small>
+              </button>
+            }
+          </div>
+        }
+      </div></div>
+    } @else {
+      <div class="stack">
+        @for (c of dias(); track c.fecha) {
+          <section class="card"><h3>{{ txt[c.codigo] }} {{ fc(c.fecha) }}</h3>
+            @if (c.ev.length) {
+              <ul class="clist">@for (e of c.ev; track e.tipo + e.id) {
+                <li><b>{{ e.desde }}</b><span><strong>{{ e.titulo }}</strong><small>hasta {{ e.hasta }} · {{ e.espacio }} · {{ e.sub }}</small></span><button mat-button (click)="abrir(e)">Ver</button></li>
+              }</ul>
+            } @else { <p class="muted sm m0">Sin clases.</p> }
+          </section>
+        }
+      </div>
+    }
+    <div class="legend">
+      @for (e of catalogo.catalogo()?.espacios ?? []; track e.id; let i = $index) { <span><i [class]="'c' + i"></i>{{ e.nombre }}</span> }
+      <span><i class="alq"></i>Alquiler</span>
+    </div>
+  

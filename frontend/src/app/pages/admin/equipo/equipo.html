@@ -1,0 +1,52 @@
+<app-ph titulo="Equipo" sub="Cuentas de las personas que manejan el sistema: administración y portería." />
+
+<div class="grid g2">
+  <div class="col">
+    <app-card titulo="Administración" [sub]="adminsActivos() + ' activo' + (adminsActivos() === 1 ? '' : 's') + ' · ven y cambian todo'">
+      @if (cargando()) { <app-cargando texto="Cargando el equipo…" /> }
+      @else {
+        <ul class="lista" role="list">
+          @for (m of admins(); track m.id) { <ng-container *ngTemplateOutlet="fila; context: { $implicit: m }" /> }
+        </ul>
+        @if (!admins().length) { <app-vacio>No hay administradores.</app-vacio> }
+      }
+    </app-card>
+    <app-card titulo="Portería" sub="Solo pueden escanear carnets en la entrada" class="mt">
+      @if (!cargando()) {
+        <ul class="lista" role="list">
+          @for (m of porteria(); track m.id) { <ng-container *ngTemplateOutlet="fila; context: { $implicit: m }" /> }
+        </ul>
+        @if (!porteria().length) { <app-vacio>Todavía no hay cuentas de portería.</app-vacio> }
+      }
+    </app-card>
+  </div>
+
+  <app-card titulo="Agregar a alguien" sub="Recibe una clave temporal y la cambia al entrar">
+    <form class="form" (ngSubmit)="crear()">
+      <mat-form-field appearance="outline"><mat-label>Nombre y apellido</mat-label>
+        <input matInput [(ngModel)]="nuevo.nombreVisible" name="n" maxlength="120" (blur)="sugerir()" required></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Usuario para entrar</mat-label>
+        <input matInput [(ngModel)]="nuevo.usuario" name="u" maxlength="50" autocapitalize="none" required>
+        <mat-hint>Sin espacios. Ej: laura.perez</mat-hint></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Qué puede hacer</mat-label>
+        <mat-select [(ngModel)]="nuevo.rol" name="r">
+          <mat-option value="control">Portería (solo escanear carnets)</mat-option>
+          <mat-option value="admin">Administración (todo el sistema)</mat-option>
+        </mat-select></mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="guardando()"><mat-icon>person_add</mat-icon> {{ guardando() ? 'Creando…' : 'Crear cuenta' }}</button>
+    </form>
+    <div class="alert info mt"><mat-icon>info</mat-icon><span>Si alguien deja de trabajar en el complejo, <strong>dalo de baja</strong> acá: no puede entrar más. Siempre queda al menos un administrador activo.</span></div>
+  </app-card>
+</div>
+
+<ng-template #fila let-m>
+  <li [class.baja]="!m.activa">
+    <span class="ico"><mat-icon>{{ m.rol === 'admin' ? 'admin_panel_settings' : 'qr_code_scanner' }}</mat-icon></span>
+    <span class="tx"><strong>{{ m.nombreVisible }} @if (m.id === yo()) { <small class="yo">vos</small> }</strong>
+      <small class="muted">{{ m.usuario }} · {{ m.activa ? 'Activa' : 'Dada de baja' }}</small></span>
+    <button mat-stroked-button class="sm" (click)="blanquear(m)" title="Generar clave temporal"><mat-icon>key</mat-icon> Clave</button>
+    @if (m.id !== yo()) {
+      <button mat-stroked-button class="sm" (click)="cambiarEstado(m)">{{ m.activa ? 'Dar de baja' : 'Activar' }}</button>
+    }
+  </li>
+</ng-template>

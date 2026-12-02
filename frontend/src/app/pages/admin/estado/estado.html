@@ -1,0 +1,50 @@
+<app-ph titulo="Estado del sistema" sub="Mirá acá de vez en cuando: si todo está en verde, el sistema se cuida solo.">
+  <button mat-stroked-button (click)="cargar()"><mat-icon>refresh</mat-icon> Actualizar</button>
+</app-ph>
+
+@if (cargando()) {
+  <app-cargando texto="Revisando el sistema…" />
+} @else if (e(); as e) {
+  @if (e.ok && !e.avisos.length) {
+    <div class="alert ok"><mat-icon>verified</mat-icon><span><strong>Todo funciona bien.</strong> Respaldos al día y tareas automáticas sin errores.</span></div>
+  }
+  @for (a of e.avisos; track a.texto) {
+    <div class="alert" [class.bad]="a.nivel === 'error'" [class.warn]="a.nivel === 'aviso'"><mat-icon>{{ a.nivel === 'error' ? 'error' : 'warning' }}</mat-icon><span>{{ a.texto }}</span></div>
+  }
+
+  <div class="kpis">
+    <div class="kpi"><mat-icon>backup</mat-icon><small>Último respaldo</small><strong>{{ e.respaldo ? (e.respaldo.horas < 1 ? 'hace menos de 1 h' : 'hace ' + e.respaldo.horas + ' h') : 'Ninguno' }}</strong>
+      @if (e.respaldo) { <small class="muted">{{ e.respaldo.cantidad }} guardados</small> }</div>
+    <div class="kpi"><mat-icon>storage</mat-icon><small>Disco libre</small><strong>{{ e.disco ? peso(e.disco.libre) : '—' }}</strong>
+      @if (e.disco) { <small class="muted">de {{ peso(e.disco.total) }}</small> }</div>
+    <div class="kpi"><mat-icon>folder</mat-icon><small>Archivos subidos</small><strong>{{ peso(e.espacio.archivos) }}</strong><small class="muted">base de datos: {{ peso(e.espacio.base) }}</small></div>
+    <div class="kpi"><mat-icon>power_settings_new</mat-icon><small>Prendido hace</small><strong>{{ encendido(e.encendidoHace) }}</strong></div>
+  </div>
+
+  <div class="grid g2 mt">
+    <app-card titulo="Tareas automáticas" sub="Lo que el sistema hace solo">
+      <ul class="lista" role="list">
+        @for (t of e.tareas; track t.tarea) {
+          <li><mat-icon [class.ok]="t.ok" [class.bad]="!t.ok">{{ t.ok ? 'check_circle' : 'error' }}</mat-icon>
+            <span class="tx"><strong>{{ t.nombre }}</strong><small class="muted">{{ hace(t.cuando) }} · {{ t.detalle }}</small></span></li>
+        } @empty { <li class="muted">Todavía no corrió ninguna (se anotan acá a medida que se hacen).</li> }
+      </ul>
+    </app-card>
+    <app-card titulo="Errores recientes" sub="Desde que se prendió el sistema">
+      <ul class="lista" role="list">
+        @for (x of e.errores; track x.cuando + x.donde) {
+          <li><mat-icon class="bad">bug_report</mat-icon><span class="tx"><strong>{{ x.mensaje }}</strong><small class="muted">{{ hace(x.cuando) }} · {{ x.donde }}</small></span></li>
+        } @empty { <li><mat-icon class="ok">check_circle</mat-icon><span class="tx">Sin errores.</span></li> }
+      </ul>
+    </app-card>
+  </div>
+
+  <app-card titulo="Si algo anda mal" class="mt">
+    <ul class="info" role="list">
+      <li><mat-icon>backup</mat-icon><span>Respaldo viejo: la compu tiene que quedar prendida (o se hace apenas se prende). También podés <a routerLink="/admin/respaldos">hacer uno a mano</a>.</span></li>
+      <li><mat-icon>storage</mat-icon><span>Poco disco: borrá archivos personales de la compu. El sistema ya limpia solo lo que no usa.</span></li>
+      <li><mat-icon>restart_alt</mat-icon><span>Algo no responde: cerrá y volvé a abrir el sistema (doble clic en <code>docker_iniciar.command</code>, o reiniciá la compu).</span></li>
+      <li><mat-icon>lock_reset</mat-icon><span>Nadie puede entrar como administrador: doble clic en <code>recuperar_admin.command</code>.</span></li>
+    </ul>
+  </app-card>
+}

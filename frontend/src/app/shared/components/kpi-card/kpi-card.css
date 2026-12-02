@@ -1,0 +1,23 @@
+/* Tarjeta de número grande (.kpi del diseño) */
+:host { display: block; }
+.kpi {
+  display: flex; gap: 14px; align-items: center; height: 100%;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px;
+  color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s;
+}
+.kpi:hover { border-color: #B9C9E6; box-shadow: 0 4px 14px rgba(10, 42, 107, .08); }
+.ki { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ki mat-icon { width: 22px; height: 22px; font-size: 22px; }
+.kt { display: flex; flex-direction: column; min-width: 0; }
+small { display: block; color: var(--muted); font-weight: 600; font-size: .8rem; }
+b { display: block; font-family: var(--head); font-size: 1.7rem; line-height: 1.1; font-weight: 800; }
+em { font-style: normal; font-size: .8rem; color: var(--muted); }
+.ok .ki { background: var(--ok-bg); color: var(--ok); }
+.info .ki { background: #E6F0FF; color: var(--blue); }
+.warn .ki { background: var(--warn-bg); color: var(--warn); }
+.bad .ki { background: var(--bad-bg); color: var(--bad); }
+.gray .ki { background: var(--gray-bg); color: var(--gray); }
+@media (max-width: 700px) {
+  .kpi { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
+  b { font-size: 1.5rem; }
+}

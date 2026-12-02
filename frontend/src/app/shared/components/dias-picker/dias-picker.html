@@ -1,0 +1,5 @@
+    <div class="fld-l">Días</div>
+    <mat-button-toggle-group multiple [value]="dias()" (change)="dias.set(ordenar($event.value))" aria-label="Días" class="dias">
+      @for (d of todos; track d) { <mat-button-toggle [value]="d">{{ texto[d] }}</mat-button-toggle> }
+    </mat-button-toggle-group>
+  

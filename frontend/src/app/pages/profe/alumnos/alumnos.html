@@ -1,0 +1,27 @@
+    <app-ph titulo="Mis alumnos" [sub]="a() ? a()!.nombre + ' · ' + a()!.horario + ' · ' + a()!.espacio : ''">
+      <button mat-stroked-button (click)="imprimir()" [disabled]="!a()"><mat-icon>print</mat-icon> Imprimir</button>
+      <button mat-stroked-button (click)="descargar()" [disabled]="!a()"><mat-icon>download</mat-icon> Descargar listado</button>
+    </app-ph>
+    @if (clases().length) {
+      <div class="toolbar">
+        <mat-form-field><mat-label>Clase</mat-label>
+          <mat-select [ngModel]="a()?.id" (ngModelChange)="elegir($event)">@for (c of clases(); track c.id) { <mat-option [value]="c.id">{{ c.nombre }}</mat-option> }</mat-select></mat-form-field>
+        <form class="addf" (ngSubmit)="agregar()">
+          <mat-form-field><mat-label>DNI del alumno</mat-label><input matInput name="dni" [(ngModel)]="nuevoDni" inputmode="numeric" maxlength="8"></mat-form-field>
+          <button mat-flat-button><mat-icon>person_add</mat-icon> Agregar alumno</button>
+        </form>
+      </div>
+      <p class="muted sm">{{ alumnos().length }} de {{ a()?.cupo }} lugares ocupados. El alumno tiene que estar dado de alta en administración.</p>
+      <div class="tw"><table class="t">
+        <thead><tr><th>Apellido y nombre</th><th>DNI</th><th>Edad</th><th>Teléfono</th><th>Pago</th><th></th></tr></thead>
+        <tbody>
+          @for (u of alumnos(); track u.id) {
+            <tr><td><strong>{{ u.apellido }}, {{ u.nombre }}</strong></td><td class="mono">{{ dniFmt(u.dni) }}</td><td>{{ u.edad }}</td><td>{{ u.telefono }}</td>
+              <td><app-estado [estado]="u.estado" /></td>
+              <td class="r"><button mat-icon-button (click)="quitar(u)" aria-label="Quitar de la clase"><mat-icon>person_remove</mat-icon></button></td></tr>
+          } @empty { <tr><td colspan="6"><app-vacio>Todavía no hay alumnos.</app-vacio></td></tr> }
+        </tbody>
+      </table></div>
+      <div class="fuera" aria-hidden="true"><div #imp>@if (a(); as act) { <app-listado [a]="act" [alumnos]="alumnos()" /> }</div></div>
+    } @else { <div class="card">@if (cargando()) { <app-cargando /> } @else { <app-vacio>No tenés clases asignadas.</app-vacio> }</div> }
+  

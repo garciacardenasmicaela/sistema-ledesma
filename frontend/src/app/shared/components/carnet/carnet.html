@@ -1,0 +1,20 @@
+    <div class="carnet" [class.off]="!habilitado()" [class.prof]="tipo() === 'Profesor'" [class.esc]="tipo() === 'Colegio'">
+      <div class="c-h">
+        <img src="/escudo.svg" alt="" class="iso">
+        <div><small>Municipalidad de San Miguel de Tucumán</small><b>Complejo Deportivo Ledesma</b></div>
+        <span class="c-t">{{ tipo() }}</span>
+      </div>
+      <div class="c-b">
+        <div class="c-ph">
+          @if (foto()) { <img [src]="foto()" alt=""> } @else { <span>{{ ini() }}</span> }
+        </div>
+        <div class="c-i">
+          <small>{{ tipo() === 'Profesor' ? 'Nombre' : 'Apellido y nombre' }}</small><b>{{ nombre() }}</b>
+          <small>DNI</small><b>{{ dniFmt(dniNum()) }}</b>
+          <small>{{ etiqueta() }}</small><b class="c-d">{{ detalle() }}</b>
+        </div>
+        @if (qr()) { <img class="c-qr" [src]="qr()" alt="Código QR del carnet"> }
+      </div>
+      <div class="c-f"><span>{{ numero() }}</span><span class="c-s">● {{ leyenda() }}</span></div>
+    </div>
+  

@@ -1,0 +1,82 @@
+/* =====================================================================
+   Angular Material adaptado al diseño original
+   ===================================================================== */
+
+/* --- campos: etiqueta arriba del borde, como en la maqueta --- */
+.mat-mdc-form-field.mat-form-field-appearance-outline { width: 100%; }
+.mat-mdc-form-field:has(.mat-mdc-floating-label) { margin-top: 24px; }
+.mat-mdc-form-field .mdc-notched-outline__notch { border-top-style: solid !important; border-top-width: 1px !important; max-width: none !important; }
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__notch { border-top-color: var(--blue) !important; }
+.mat-mdc-form-field .mdc-notched-outline__notch { padding: 0 !important; clip-path: none !important; }
+.mat-mdc-form-field .mat-mdc-floating-label.mdc-floating-label--float-above {
+  transform: translateY(-46px) scale(1) !important; left: -12px !important; color: var(--ink) !important; font-weight: 600; font-size: .86rem;
+  max-width: none !important; overflow: visible;
+}
+.mat-mdc-form-field .mdc-floating-label--required::after { color: var(--bad); }
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper { box-shadow: 0 0 0 3px rgba(9, 102, 248, .16); border-radius: 8px; }
+.mat-mdc-text-field-wrapper { background: #fff; }
+.mat-mdc-form-field-disabled .mat-mdc-text-field-wrapper { background: var(--bg); }
+.mat-mdc-form-field-hint-wrapper, .mat-mdc-form-field-error-wrapper { padding: 0 !important; }
+.mat-mdc-form-field-hint { color: var(--muted); font-size: .8rem; }
+.mat-mdc-form-field-icon-prefix > .mat-icon { color: var(--muted); padding: 0 6px 0 10px !important; }
+.mat-mdc-select-arrow-wrapper { padding-left: 12px; }
+.mat-mdc-select-arrow { color: var(--muted); }
+textarea.mat-mdc-input-element { padding-top: 2px !important; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px #fff inset !important; -webkit-text-fill-color: var(--ink) !important; }
+.fg { align-items: start; }
+.toolbar { align-items: flex-end; }
+.toolbar > .mat-mdc-form-field { width: auto; }
+
+/* --- botones --- */
+.mat-mdc-button-base .mat-icon { width: 18px; height: 18px; font-size: 18px; }
+.mat-mdc-unelevated-button.mat-primary:not(:disabled):hover { background: var(--blue-d); }
+.mat-mdc-outlined-button:not(:disabled) { background: #fff; }
+.mat-mdc-outlined-button:not(:disabled):hover { border-color: #B4C3DD; background: #FAFCFF; }
+.btn-ok.mat-mdc-unelevated-button:not(:disabled) { background: var(--ok); color: #fff; }
+.btn-bad.mat-mdc-outlined-button:not(:disabled) { color: var(--bad); border-color: #F1C2BD; }
+.btn-bad.mat-mdc-button:not(:disabled) { color: var(--bad); }
+.lg.mat-mdc-button-base { height: 48px; font-size: 1rem; padding: 0 22px; }
+/* botón chico (.btn.sm del diseño) */
+.sm.mat-mdc-button-base { height: 32px; padding: 0 10px; font-size: .84rem; }
+.sm.mat-mdc-button-base .mat-icon { width: 16px; height: 16px; font-size: 16px; }
+
+/* --- pestañas como .tabs --- */
+.mat-mdc-tab-nav-bar, .mat-mdc-tab-group .mat-mdc-tab-header { border-bottom: 1px solid var(--line); }
+.mat-mdc-tab-link, .mat-mdc-tab { padding: 0 14px !important; min-width: 0 !important; }
+.tabs-top { margin-bottom: 18px; }
+.tc { background: var(--gray-bg); color: var(--muted); border-radius: 999px; font-size: .72rem; font-weight: 700; padding: 1px 8px; margin-left: 6px; }
+.mdc-tab--active .tc, .mdc-tab-indicator--active .tc { background: #E6F0FF; color: var(--blue); }
+
+/* --- selector de tipo de acceso / pagó-no pagó / días, como .seg --- */
+.mat-button-toggle-group.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg); border: 1px solid var(--line) !important; padding: 4px; border-radius: 10px; }
+.seg .mat-button-toggle { border: 0 !important; background: transparent; border-radius: 7px; color: var(--muted); }
+.seg .mat-button-toggle + .mat-button-toggle { border-left: 0 !important; }
+.seg .mat-button-toggle-checked { background: #fff !important; color: var(--blue) !important; box-shadow: 0 1px 4px rgba(10, 42, 107, .18); }
+.seg .mat-button-toggle-label-content { font-size: .86rem; line-height: 36px !important; padding: 0 4px; }
+.pm.mat-button-toggle-group { border-color: var(--line); background: #fff; }
+.pm .mat-button-toggle-label-content { line-height: 32px !important; font-size: .86rem; padding: 0 12px; }
+.pm .mat-button-toggle { color: var(--muted); background: #fff; }
+.dias .mat-button-toggle-label-content { line-height: 36px !important; padding: 0 12px; }
+
+/* --- Sí / No con bordes, como .yn --- */
+.yn .mat-mdc-radio-button { border: 1.5px solid #C9D4E8; border-radius: 10px; padding: 0 16px 0 4px; background: #fff; font-weight: 600; }
+.yn .mat-mdc-radio-button:has(input:checked) { border-color: var(--blue); background: #F0F6FF; color: var(--blue); }
+.yn .mdc-label { font-weight: 600; }
+
+/* --- chips con punto, alertas con borde --- */
+.chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.alert { border: 1px solid; border-radius: 10px; }
+.alert.ok { border-color: #B4E2C5; } .alert.warn { border-color: #F1D77A; background: var(--warn-bg); color: #5C4300; }
+.alert.bad { border-color: #F3B8B2; color: #7A1A12; } .alert.info { background: #E8F1FF; border-color: #BCD5FF; color: #0B3C8C; }
+.card, .tw, .kpi { border-radius: var(--r); }
+.card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; }
+.ph h1 { font-weight: 800; }
+
+/* --- cuadros de diálogo --- */
+.mat-mdc-dialog-container .mat-mdc-dialog-title { font-family: var(--head); font-weight: 800; font-size: 1.2rem; }
+.mat-mdc-dialog-content { color: var(--ink) !important; }
+.mat-mdc-dialog-actions { padding: 12px 24px 18px !important; gap: 8px; }
+.cdk-overlay-dark-backdrop { background: rgba(10, 20, 45, .5); }
+.snack-ok { --mat-snack-bar-container-color: #0E5A32; } .snack-bad { --mat-snack-bar-container-color: #8A1C12; }
+.snack-warn { --mat-snack-bar-container-color: #8A5A00; }
+.snack-ok, .snack-bad, .snack-warn { --mat-snack-bar-button-color: #fff; --mat-snack-bar-supporting-text-weight: 600; }

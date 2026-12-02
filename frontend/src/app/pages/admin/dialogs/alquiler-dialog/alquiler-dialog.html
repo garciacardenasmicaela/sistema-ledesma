@@ -1,0 +1,18 @@
+    <h2 mat-dialog-title>Nueva reserva</h2>
+    <mat-dialog-content>
+      <div class="fg">
+        <mat-form-field><mat-label>Espacio</mat-label>
+          <mat-select [(ngModel)]="m.espacioId">@for (e of catalogo.espaciosActivos(); track e.id) { <mat-option [value]="e.id">{{ e.nombre }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field><mat-label>Fecha</mat-label><input matInput type="date" [(ngModel)]="m.fecha" [min]="hoy"></mat-form-field>
+        <mat-form-field><mat-label>Desde</mat-label><input matInput type="time" [(ngModel)]="m.horaDesde"></mat-form-field>
+        <mat-form-field><mat-label>Hasta</mat-label><input matInput type="time" [(ngModel)]="m.horaHasta"></mat-form-field>
+        <mat-form-field><mat-label>Nombre o institución</mat-label><input matInput [(ngModel)]="m.nombre"></mat-form-field>
+        <mat-form-field><mat-label>DNI o CUIT</mat-label><input matInput [(ngModel)]="m.dni" inputmode="numeric"></mat-form-field>
+        <mat-form-field class="full"><mat-label>Contacto</mat-label><input matInput [(ngModel)]="m.contacto" placeholder="Teléfono"></mat-form-field>
+        <app-archivo-input etiqueta="Nota de pedido" [camara]="true" [(archivo)]="nota" />
+        <app-archivo-input etiqueta="Comprobante de pago" [camara]="true" [(archivo)]="comprobante" ayuda="Si todavía no pagó, se carga después." />
+      </div>
+      <p class="err">{{ error() }}</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-button mat-dialog-close>Cancelar</button><button mat-flat-button (click)="guardar()" [disabled]="guardando()">Guardar reserva</button></mat-dialog-actions>
+  

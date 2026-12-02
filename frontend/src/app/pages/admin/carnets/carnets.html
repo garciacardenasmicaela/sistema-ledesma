@@ -1,0 +1,47 @@
+    <app-ph titulo="Carnets" sub="Solo se imprimen los carnets habilitados (con el pago al día)." />
+    <mat-tab-group [selectedIndex]="tab() === 'usuarios' ? 0 : 1" (selectedIndexChange)="cambiarTab($event)" mat-stretch-tabs="false" class="tabs-top">
+      <mat-tab [label]="'Usuarios (' + totalPersonas() + ')'" />
+      <mat-tab [label]="'Profesores (' + profes().length + ')'" />
+    </mat-tab-group>
+    <div class="toolbar">
+      <mat-form-field class="search"><mat-icon matPrefix>search</mat-icon><input matInput placeholder="Buscar por DNI o nombre" [ngModel]="q()" (ngModelChange)="q.set($event); pagina.set(1)" maxlength="80"></mat-form-field>
+      <button mat-flat-button (click)="imprimir()" [disabled]="!sel().size"><mat-icon>print</mat-icon> Imprimir seleccionados ({{ sel().size }})</button>
+      @if (sel().size) { <button mat-button (click)="limpiarSeleccion()">Quitar selección</button> }
+    </div>
+    <div class="tw"><table class="t">
+      <thead><tr>
+        <th style="width:48px"><mat-checkbox [checked]="todosSel()" [indeterminate]="sel().size > 0 && !todosSel()" (change)="selTodos($event.checked)" aria-label="Seleccionar todos" /></th>
+        <th>Nombre</th><th>DNI</th><th>{{ tab() === 'usuarios' ? 'Servicio' : 'Disciplinas' }}</th><th>{{ tab() === 'usuarios' ? 'Válido hasta' : 'Tipo' }}</th><th></th>
+      </tr></thead>
+      <tbody>
+        @if (tab() === 'usuarios') {
+          @for (u of visiblesU(); track u.id) {
+            <tr><td><mat-checkbox [checked]="sel().has(u.id)" (change)="toggle(u.id)" aria-label="Seleccionar" /></td>
+              <td><strong>{{ u.apellido }}, {{ u.nombre }}</strong></td><td class="mono">{{ dniFmt(u.dni) }}</td><td>{{ u.detalle }}</td>
+              <td>{{ u.estado === 'exento' ? 'Sin cargo' : u.estado === 'pago' ? 'Mes en curso' : f(u.vence) }}</td>
+              <td class="r"><button mat-stroked-button (click)="ver({ persona: u })">Ver carnet</button></td></tr>
+          } @empty { <tr><td colspan="6">@if (cargando()) { <app-cargando /> } @else { <app-vacio>Sin resultados.</app-vacio> }</td></tr> }
+        } @else {
+          @for (p of visiblesP(); track p.id) {
+            <tr><td><mat-checkbox [checked]="sel().has(p.id)" (change)="toggle(p.id)" aria-label="Seleccionar" /></td>
+              <td><strong>{{ p.nombreCompleto }}</strong></td><td class="mono">{{ dniFmt(p.dni) }}</td><td>{{ p.disciplinas.join(', ') || '—' }}</td>
+              <td>{{ p.tipo === 'municipal' ? 'Dirección de Deportes' : 'Externo' }}</td>
+              <td class="r"><button mat-stroked-button (click)="ver({ profe: p })">Ver carnet</button></td></tr>
+          } @empty { <tr><td colspan="6"><app-vacio>Sin resultados.</app-vacio></td></tr> }
+        }
+      </tbody>
+    </table>
+    @if (tab() === 'usuarios') {
+      <mat-paginator [length]="totalPersonas()" [pageIndex]="pagina() - 1" [pageSize]="porPagina()" [pageSizeOptions]="[50, 100, 200]" (page)="cambiarPagina($event)" [disabled]="cargando()" aria-label="Páginas" />
+    }
+    </div>
+    <!-- hoja de impresión (fuera de pantalla) -->
+    <div class="fuera" aria-hidden="true"><div #hoja class="hoja">
+      @if (tab() === 'usuarios') {
+        @for (u of seleccionadosU(); track u.id) {
+          <app-carnet-persona [id]="u.id" [apellido]="u.apellido" [nombre]="u.nombre" [dni]="u.dni" [servicio]="u.servicio" [detalle]="u.detalle"
+            [token]="u.carnetToken" [estado]="u.estado" [habilitado]="u.habilitado" [vence]="u.vence" />
+        }
+      } @else { @for (p of seleccionadosP(); track p.id) { <app-carnet-profe [p]="p" /> } }
+    </div></div>
+  

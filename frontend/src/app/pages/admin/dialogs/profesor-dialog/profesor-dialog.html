@@ -1,0 +1,19 @@
+    <h2 mat-dialog-title>Nuevo profesor</h2>
+    <mat-dialog-content>
+      <div class="fg">
+        <mat-form-field><mat-label>DNI</mat-label><input matInput [(ngModel)]="m.dni" inputmode="numeric" maxlength="8" required></mat-form-field>
+        <mat-form-field><mat-label>Tipo</mat-label>
+          <mat-select [(ngModel)]="m.tipo"><mat-option value="municipal">Dirección de Deportes</mat-option><mat-option value="externo">Externo (pide un espacio)</mat-option></mat-select></mat-form-field>
+        <mat-form-field><mat-label>Apellido</mat-label><input matInput [(ngModel)]="m.apellido" required></mat-form-field>
+        <mat-form-field><mat-label>Nombre</mat-label><input matInput [(ngModel)]="m.nombre" required></mat-form-field>
+        <mat-form-field><mat-label>Teléfono</mat-label><input matInput [(ngModel)]="m.telefono"></mat-form-field>
+        <mat-form-field><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="m.email"></mat-form-field>
+      </div>
+      <p class="err">{{ error() }}</p>
+      <p class="muted sm m0">Se le crea una cuenta para ingresar con su DNI y una clave temporal.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>Cancelar</button>
+      <button mat-flat-button (click)="guardar()">Crear profesor</button>
+    </mat-dialog-actions>
+  

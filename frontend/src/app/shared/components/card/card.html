@@ -1,0 +1,12 @@
+<section class="card" [class.plano]="plano()">
+  @if (titulo()) {
+    <header class="ch">
+      <div>
+        <h2>{{ titulo() }}</h2>
+        @if (sub()) { <p class="csub">{{ sub() }}</p> }
+      </div>
+      <div class="acc"><ng-content select="[acciones]" /></div>
+    </header>
+  }
+  <ng-content />
+</section>

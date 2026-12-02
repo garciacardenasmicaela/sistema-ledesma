@@ -1,0 +1,5 @@
+/* barra fina arriba en cada pedido + spinner central si demora */
+.barra-global { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; height: 3px; --mat-progress-bar-active-indicator-color: var(--sun); --mat-progress-bar-track-color: transparent; }
+.cargando-global { position: fixed; inset: 0; z-index: 1999; display: grid; place-items: center; background: rgba(243, 246, 251, .45); backdrop-filter: blur(1px); animation: aparecer .15s ease-out; }
+.caja { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 16px 22px; box-shadow: 0 12px 32px rgba(10, 42, 107, .14); font-weight: 600; color: var(--ink); }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }

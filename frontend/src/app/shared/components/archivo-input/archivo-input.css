@@ -1,0 +1,5 @@
+    :host { display: block; }
+    .fld-l { font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+    .upl { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nota { display: block; margin-top: 6px; color: var(--muted); font-size: .8rem; }
+  

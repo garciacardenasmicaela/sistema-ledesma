@@ -1,0 +1,4 @@
+.pmw { display: inline-flex; gap: 10px; align-items: center; } h2 { font-size: 1.05rem; }
+.cuota { border-left: 4px solid var(--blue); }
+.cuota h2 { display: flex; align-items: center; gap: 8px; text-transform: none; }
+.cuota h2 mat-icon { color: var(--blue); }

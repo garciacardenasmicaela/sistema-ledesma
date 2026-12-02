@@ -1,0 +1,5 @@
+    .week { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .wd { background: #EAF1FE; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; font-size: .86rem; }
+    .wd b { font-family: var(--head); } .wd.off { background: var(--bg); color: var(--muted); }
+    @media (max-width: 800px) { .week { grid-template-columns: repeat(2, 1fr); } }
+  

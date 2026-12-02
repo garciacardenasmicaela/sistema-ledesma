@@ -1,0 +1,85 @@
+# =====================================================================
+#  Sistema Complejo Deportivo Ledesma · Docker Compose
+#
+#  Levanta TODO con un solo comando:     docker compose up -d --build
+#  Abrir en el navegador:                http://localhost:8080
+#  Apagar (los datos quedan guardados):  docker compose down
+#
+#  Son 3 contenedores conectados en una red privada:
+#    mysql    → la base de datos
+#    backend  → la API (NestJS)          — solo accesible desde adentro
+#    frontend → la página (Angular+Nginx) — el único que se ve desde afuera (puerto 8080)
+#
+#  Las claves y opciones se leen del archivo .env de esta carpeta (ver .env.docker.ejemplo).
+# =====================================================================
+
+# Los mensajes (logs) de cada contenedor ocupan como máximo 30 MB: con los años no llenan el disco
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  # ------------------------------------------------------------ base de datos
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped          # si se reinicia la compu o el contenedor se cae, vuelve a arrancar solo
+    logging: *logs
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      MYSQL_DATABASE: ledesma
+      TZ: America/Argentina/Tucuman
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      # la primera vez que arranca, crea las tablas con nuestros scripts SQL
+      - ./database:/docker-entrypoint-initdb.d:ro
+      # los datos viven en un volumen: sobreviven aunque se borre o actualice el contenedor
+      - datos_mysql:/var/lib/mysql
+    healthcheck:                     # el backend espera a que MySQL esté listo de verdad
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_PASS}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    # sin "ports": la base NO queda expuesta fuera de Docker (más seguro, y no choca con XAMPP)
+
+  # ------------------------------------------------------------ API
+  backend:
+    build: ./backend                 # se construye con backend/Dockerfile
+    restart: unless-stopped
+    logging: *logs
+    depends_on:
+      mysql:
+        condition: service_healthy   # arranca recién cuando MySQL responde
+    environment:
+      PORT: 3000
+      DB_HOST: mysql                 # dentro de la red de Docker, cada servicio se llama por su nombre
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ledesma
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRA_SEGUNDOS: 28800
+      ADMIN_USUARIO: ${ADMIN_USUARIO:-admin}
+      ADMIN_CLAVE: ${ADMIN_CLAVE}
+      DATOS_DEMO: ${DATOS_DEMO:-0}
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-0}   # poner 1 cuando se publique con HTTPS
+      CONFIAR_PROXY: 1               # está detrás de Nginx: toma la IP real del encabezado X-Forwarded-For
+      RESPALDOS_DIR: /app/respaldos
+      FRONTEND_URL: http://localhost:8080
+      TZ: America/Argentina/Tucuman
+    volumes:
+      - archivos:/app/uploads        # comprobantes, certificados, fotos, PDF anuales
+      - ./respaldos-docker:/app/respaldos   # los respaldos quedan en una carpeta visible de la compu
+
+  # ------------------------------------------------------------ página web
+  frontend:
+    build: ./frontend                # se construye con frontend/Dockerfile
+    restart: unless-stopped
+    logging: *logs
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"                    # puerto de la compu : puerto del contenedor
+
+volumes:
+  datos_mysql:
+  archivos:

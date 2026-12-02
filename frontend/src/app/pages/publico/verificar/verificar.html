@@ -1,0 +1,11 @@
+    <div class="wrap">
+      <header><img src="/escudo.svg" alt="" class="iso"><span><small>Complejo Deportivo Ledesma</small><b>Verificación de carnet</b></span></header>
+      @if (resultado(); as r) {
+        <app-resultado-carnet [r]="r" />
+        @if (!auth.rol()) { <a mat-stroked-button routerLink="/ingresar">Ingresar como personal del complejo</a> }
+        @else { <a mat-stroked-button routerLink="/escanear">Escanear otro carnet</a> }
+      } @else {
+        <div class="card empty">{{ error() || 'Verificando…' }}</div>
+      }
+    </div>
+  

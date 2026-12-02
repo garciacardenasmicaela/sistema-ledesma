@@ -1,0 +1,11 @@
+    <h2 mat-dialog-title>Alumnos · {{ a.nombre }}</h2>
+    <mat-dialog-content>
+      <p class="muted sm m0" style="margin-bottom:10px">{{ a.horario }} · {{ alumnos().length }}/{{ a.cupo }} lugares</p>
+      <div #listado><app-listado [a]="a" [alumnos]="alumnos()" /></div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button (click)="csv()"><mat-icon>download</mat-icon> Descargar (Excel)</button>
+      <button mat-button (click)="impresion.imprimir(listado, 'Listado de alumnos')"><mat-icon>print</mat-icon> Imprimir</button>
+      <button mat-flat-button mat-dialog-close>Cerrar</button>
+    </mat-dialog-actions>
+  

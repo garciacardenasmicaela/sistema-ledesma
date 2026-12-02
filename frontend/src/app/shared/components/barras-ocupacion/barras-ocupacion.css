@@ -1,0 +1,10 @@
+/* .bars del diseño */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+li { display: grid; grid-template-columns: 170px 1fr 60px; gap: 10px; align-items: center; font-size: .88rem; }
+span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+em { font-style: normal; text-align: right; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+i { display: block; height: 10px; background: var(--gray-bg); border-radius: 999px; overflow: hidden; }
+b { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+b.hi { background: #E89A00; }
+b.full { background: var(--bad); }
+@media (max-width: 700px) { li { grid-template-columns: 110px 1fr 52px; } }

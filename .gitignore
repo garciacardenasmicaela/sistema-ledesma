@@ -1,0 +1,12 @@
+respaldos/
+backend/dist-test/
+.env
+respaldos-docker/
+node_modules/
+dist/
+dist-test/
+.angular/
+.sync/
+uploads/
+*.log
+.DS_Store

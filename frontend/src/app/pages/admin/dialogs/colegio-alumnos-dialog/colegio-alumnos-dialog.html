@@ -1,0 +1,10 @@
+    <h2 mat-dialog-title>Alumnos · {{ d.nombre }}</h2>
+    <mat-dialog-content>
+      <div class="tw flat"><table class="t">
+        <thead><tr><th>#</th><th>Apellido y nombre</th><th>DNI</th><th>Nacimiento</th></tr></thead>
+        <tbody>@for (a of d.alumnos; track $index; let i = $index) { <tr><td>{{ i + 1 }}</td><td>{{ a.apellido }}, {{ a.nombre }}</td><td class="mono">{{ dniFmt(a.dni) }}</td><td>{{ f(a.fechaNacimiento) }}</td></tr> }</tbody>
+      </table></div>
+      <p class="sm">{{ d.alumnos.length }} alumnos × {{ p(d.precio) }} = <b>{{ p(d.total) }}</b></p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-flat-button mat-dialog-close>Cerrar</button></mat-dialog-actions>
+  

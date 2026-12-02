@@ -1,0 +1,27 @@
+    <h2 mat-dialog-title>Registrar pago · {{ d.nombre }}</h2>
+    <mat-dialog-content>
+      <p class="muted sm m0" style="margin-bottom:12px">{{ d.detalle }}</p>
+      <div class="fg">
+        <mat-form-field class="full"><mat-label>Descuento</mat-label>
+          <mat-select [ngModel]="descuento" (ngModelChange)="elegirDescuento($event)" name="desc">
+            @for (x of opciones(); track x.codigo) { <mat-option [value]="x.codigo">{{ x.nombre }}{{ x.pct ? ' (' + (x.pct === 100 ? 'sin cargo' : x.pct + '%') + ')' : '' }}</mat-option> }
+          </mat-select></mat-form-field>
+        @if (pct100()) {
+          <mat-form-field><mat-label>Autorizado por</mat-label><input matInput [(ngModel)]="autorizadoPor" name="aut"></mat-form-field>
+          <button mat-stroked-button type="button" (click)="aplicarDescuento()" [disabled]="!autorizadoPor.trim()">Aplicar descuento</button>
+        }
+        <mat-form-field><mat-label>Importe</mat-label><span matTextPrefix>$&nbsp;</span>
+          <input matInput type="number" min="1" [(ngModel)]="monto" name="monto"><mat-hint>Corresponde {{ p(corresponde()) }}</mat-hint></mat-form-field>
+        <mat-form-field><mat-label>Fecha del pago</mat-label><input matInput type="date" [(ngModel)]="fecha" name="fecha" [max]="hoy"></mat-form-field>
+        <mat-form-field><mat-label>Medio</mat-label>
+          <mat-select [(ngModel)]="medio" name="medio"><mat-option value="Transferencia">Transferencia</mat-option><mat-option value="Depósito">Depósito</mat-option><mat-option value="Efectivo">Efectivo</mat-option></mat-select></mat-form-field>
+        <app-archivo-input etiqueta="Comprobante (opcional)" [camara]="true" [(archivo)]="archivo" />
+      </div>
+      <p class="err">{{ error() }}</p>
+      <p class="muted sm m0">Al registrar el pago, el carnet queda habilitado y se calcula el nuevo vencimiento.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>Cancelar</button>
+      <button mat-flat-button (click)="guardar()" [disabled]="guardando()"><mat-icon>check</mat-icon> Registrar pago</button>
+    </mat-dialog-actions>
+  

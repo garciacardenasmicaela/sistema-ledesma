@@ -1,0 +1,12 @@
+<div class="fld-l">{{ etiqueta() }}</div>
+<div class="upl">
+  <button type="button" mat-stroked-button (click)="a.click()" [disabled]="procesando()"><mat-icon>attach_file</mat-icon> Adjuntar archivo</button>
+  @if (camara()) { <button type="button" mat-stroked-button (click)="c.click()" [disabled]="procesando()"><mat-icon>photo_camera</mat-icon> Sacar foto</button> }
+  <input #a type="file" [accept]="soloImagen() ? 'image/*' : 'image/*,.pdf'" hidden (change)="elegir($event)">
+  <input #c type="file" accept="image/*" capture="environment" hidden (change)="elegir($event)">
+</div>
+<small class="nota" [class.okc]="archivo()">
+  @if (procesando()) { Optimizando la foto… }
+  @else if (archivo(); as f) { ✓ {{ f.name }} · {{ detalle() }} }
+  @else { {{ ayuda() || 'Todavía no se adjuntó.' }} }
+</small>

@@ -1,0 +1,21 @@
+    <app-ph titulo="Mis datos" />
+    @if (mi.yo(); as u) {
+      <div class="ficha">
+        <app-card titulo="Datos personales">
+          <dl class="dl">
+            <dt>Apellido y nombre</dt><dd>{{ u.apellido }}, {{ u.nombre }}</dd>
+            <dt>DNI</dt><dd>{{ dniFmt(u.dni) }}</dd>
+            <dt>Fecha de nacimiento</dt><dd>{{ f(u.fechaNacimiento) }}</dd>
+            <dt>Domicilio</dt><dd>{{ u.domicilio || '—' }}</dd>
+            <dt>Obra social</dt><dd>{{ u.obraSocial || '—' }}</dd>
+            <dt>Teléfono de contacto</dt><dd>{{ u.telefono }} ({{ u.telefonoDe }})</dd>
+          </dl>
+          <div class="alert info mt m0"><mat-icon>info</mat-icon><span>¿Algún dato está mal? Acercate a administración con tu DNI.</span></div>
+        </app-card>
+        <app-card titulo="Clave">
+          <p class="muted">Podés cambiar tu clave cuando quieras.</p>
+          <a mat-flat-button routerLink="/clave"><mat-icon>key</mat-icon> Cambiar mi clave</a>
+        </app-card>
+      </div>
+    } @else { <div class="card">@if (mi.error()) { <app-vacio>{{ mi.error() }}</app-vacio> } @else { <app-cargando /> }</div> }
+  

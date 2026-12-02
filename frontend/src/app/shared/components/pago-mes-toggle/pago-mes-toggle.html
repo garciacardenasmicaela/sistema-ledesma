@@ -1,0 +1,5 @@
+    <mat-button-toggle-group [value]="pago()" (change)="cambio.emit($event.value)" [hideSingleSelectionIndicator]="true" class="pm" aria-label="¿Pagó el mes?">
+      <mat-button-toggle [value]="true" class="si">Pagó</mat-button-toggle>
+      <mat-button-toggle [value]="false" class="no">No pagó</mat-button-toggle>
+    </mat-button-toggle-group>
+  

@@ -1,0 +1,14 @@
+    <h2 mat-dialog-title>Carnet</h2>
+    <mat-dialog-content>
+      <div #c>
+        @if (d.persona; as u) {
+          <app-carnet-persona [id]="u.id" [apellido]="u.apellido" [nombre]="u.nombre" [dni]="u.dni" [servicio]="u.servicio" [detalle]="u.detalle"
+            [token]="u.carnetToken" [estado]="u.estado" [habilitado]="u.habilitado" [vence]="u.vence" />
+        } @else if (d.profe; as p) { <app-carnet-profe [p]="p" /> }
+      </div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close>Cerrar</button>
+      <button mat-flat-button (click)="impresion.imprimir(c)"><mat-icon>print</mat-icon> Imprimir</button>
+    </mat-dialog-actions>
+  

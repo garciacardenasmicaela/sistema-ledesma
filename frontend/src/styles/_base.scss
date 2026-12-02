@@ -1,0 +1,9 @@
+html, body { margin: 0; min-height: 100%; }
+body { font: 15px/1.5 'Inter', system-ui, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--head); margin: 0; color: var(--ink); letter-spacing: -.01em; }
+h1 { font-size: 1.65rem; } h2 { font-size: 1.12rem; margin-bottom: 12px; } h3 { font-size: 1.02rem; }
+a { color: var(--blue); }
+.m0 { margin: 0; } .mt { margin-top: 16px; } .mb { margin-bottom: 16px; }
+.muted { color: var(--muted); } .sm { font-size: .88rem; } .xs { font-size: .78rem; } .r { text-align: right; } .nowrap { white-space: nowrap; }
+.mono { font-variant-numeric: tabular-nums; } .block { display: block; } .okc { color: var(--ok); font-weight: 600; } .badc { color: var(--bad); }
+.grow { flex: 1; }

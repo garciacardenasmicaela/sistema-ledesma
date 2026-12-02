@@ -1,0 +1,54 @@
+<app-ph titulo="Escanear carnet" sub="Apuntá la cámara al código QR del carnet." />
+
+<div class="caja">
+  <!-- estado de conexión y del padrón offline -->
+  <div class="estado" [class.offline]="!enLinea()">
+    <mat-icon>{{ enLinea() ? 'wifi' : 'wifi_off' }}</mat-icon>
+    <span class="tx">
+      <strong>{{ enLinea() ? 'Con conexión' : 'Sin conexión' }}</strong>
+      @if (usaPadron()) {
+        <small>
+          @if (padron.info(); as i) { Padrón guardado: {{ i.cantidad }} carnets · {{ hace() }} }
+          @else { Todavía no hay padrón guardado en este celular }
+        </small>
+      } @else {
+        <small>Se verifica en línea con el servidor</small>
+      }
+    </span>
+    @if (usaPadron() && enLinea()) {
+      <button mat-icon-button (click)="actualizarPadron()" [disabled]="padron.actualizando()" aria-label="Actualizar padrón">
+        <mat-icon [class.gira]="padron.actualizando()">sync</mat-icon>
+      </button>
+    }
+  </div>
+
+  <div id="lector" [hidden]="!escaneando()"></div>
+
+  @if (verificando()) {
+    <div class="verificando"><mat-icon class="gira">sync</mat-icon> Verificando carnet…</div>
+  }
+  @if (resultado(); as r) {
+    @if (r.sinConexion) {
+      <div class="alert warn"><mat-icon>cloud_off</mat-icon><span>Verificado <strong>sin conexión</strong> con el padrón del {{ fechaPadron(r.sinConexion) }}.</span></div>
+    }
+    <app-resultado-carnet [r]="r" />
+  }
+  @if (error()) { <div class="alert bad"><mat-icon>error</mat-icon><span>{{ error() }}</span></div> }
+
+  @if (escaneando()) {
+    <button mat-stroked-button class="lg" (click)="detener()">Cancelar</button>
+  } @else {
+    <button mat-flat-button class="lg" (click)="iniciar()" [disabled]="verificando()"><mat-icon>qr_code_scanner</mat-icon> {{ resultado() ? 'Escanear otro carnet' : 'Abrir cámara' }}</button>
+  }
+
+  <!-- instalar como app -->
+  @if (!instalar.instalada()) {
+    @if (instalar.sePuede()) {
+      <button mat-stroked-button class="lg instalar" (click)="instalarApp()"><mat-icon>install_mobile</mat-icon> Instalar como app en este celular</button>
+    } @else if (instalar.esIos) {
+      <p class="ayuda"><mat-icon>ios_share</mat-icon> Para instalarla en iPhone: tocá <strong>Compartir</strong> y después <strong>Agregar a inicio</strong>.</p>
+    }
+  }
+
+  <p class="muted sm m0">La cámara y la app instalable funcionan cuando el sistema está publicado con HTTPS (o en esta misma computadora).</p>
+</div>

@@ -1,0 +1,13 @@
+    <div class="ph">
+      <div><h1>{{ titulo() }}
+        @if (ayuda) { <button mat-icon-button class="q" (click)="abierta.set(!abierta())" [attr.aria-expanded]="abierta()" aria-label="Ayuda de esta pantalla" title="¿Cómo se usa?"><mat-icon>help_outline</mat-icon></button> }
+      </h1>@if (sub()) { <p>{{ sub() }}</p> }</div>
+      <div class="acts"><ng-content /></div>
+    </div>
+    @if (abierta() && ayuda) {
+      <div class="ayuda" role="note">
+        <strong><mat-icon>lightbulb</mat-icon> Cómo se usa esta pantalla</strong>
+        <ul>@for (p of ayuda; track p) { <li>{{ p }}</li> }</ul>
+        <button mat-button (click)="abierta.set(false)">Entendido</button>
+      </div>
+    }

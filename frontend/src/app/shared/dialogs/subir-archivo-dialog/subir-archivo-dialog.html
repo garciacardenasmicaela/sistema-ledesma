@@ -1,0 +1,4 @@
+    <h2 mat-dialog-title>Cargar comprobante</h2>
+    <mat-dialog-content><app-archivo-input etiqueta="Comprobante de pago" [camara]="true" [(archivo)]="archivo" /><p class="err">{{ error() }}</p></mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-button mat-dialog-close>Cancelar</button><button mat-flat-button (click)="ok()">Guardar</button></mat-dialog-actions>
+  

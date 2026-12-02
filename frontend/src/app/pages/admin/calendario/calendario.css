@@ -1,0 +1,18 @@
+    .esp { width: 220px; }
+    .calw { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .cal { display: grid; grid-template-columns: 56px repeat(6, minmax(130px, 1fr)); min-width: 860px; }
+    .hd { padding: 10px 8px; text-align: center; font-weight: 700; border-bottom: 1px solid var(--line); background: #FAFBFD; position: sticky; top: 0; }
+    .hd small { display: block; color: var(--muted); font-weight: 500; font-size: .75rem; } .hd.hoy { color: var(--blue); }
+    .hrs { position: relative; border-right: 1px solid var(--line); }
+    .hrs span { position: absolute; right: 6px; font-size: .7rem; color: var(--muted); transform: translateY(-50%); }
+    .hrs span:first-child { transform: none; }
+    .dcol { position: relative; border-right: 1px solid #EEF2F7; background-image: repeating-linear-gradient(to bottom, #EEF2F7 0 1px, transparent 1px 48px); }
+    .ev { position: absolute; border: 0; border-radius: 8px; padding: 4px 6px; text-align: left; font: inherit; cursor: pointer; overflow: hidden; color: #10213F; border-left: 4px solid; }
+    .ev b { display: block; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ev small { display: block; font-size: .68rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev:hover { filter: brightness(.96); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    .c0 { background: #DCEBFF; border-color: #1D6FE0 !important; } .c1 { background: #DDF5E6; border-color: #18A058 !important; } .c2 { background: #FFF0D6; border-color: #E89A00 !important; }
+    .c3 { background: #EFE2FF; border-color: #8A4FE0 !important; } .c4 { background: #FFE0E3; border-color: #E0455A !important; } .c5 { background: #DDF4F6; border-color: #11909C !important; }
+    .alq { background: repeating-linear-gradient(45deg, #F1F3F7, #F1F3F7 6px, #E5E9F0 6px, #E5E9F0 12px); border-color: #5B6B84 !important; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: .84rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; } .legend i { width: 14px; height: 14px; border-radius: 4px; border-left: 4px solid; display: inline-block; }
+  

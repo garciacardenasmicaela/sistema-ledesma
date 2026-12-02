@@ -1,0 +1,57 @@
+    <div class="pub">
+      <header class="top"><img src="/escudo.svg" alt="" class="iso"><span><small>Municipalidad de San Miguel de Tucumán</small><b>Complejo Deportivo Ledesma</b></span></header>
+      <main class="pm">
+        @if (c(); as c) {
+          @if (c.estado === 'por_aprobar' || c.estado === 'aprobado' || enviado()) {
+            <div class="card ok">
+              <mat-icon class="ki">check_circle</mat-icon>
+              <h1>{{ c.estado === 'aprobado' ? 'Carga aprobada' : '¡Listo! Recibimos la carga' }}</h1>
+              <p class="muted">{{ c.nombre }} · {{ enviado() ? validas().length : c.alumnos.length }} alumnos · {{ p((enviado() ? validas().length : c.alumnos.length) * c.precio) }}</p>
+              <p>{{ c.estado === 'aprobado' ? 'Los carnets ya fueron generados. La administración del complejo te los envía para imprimir.' :
+                'La administración del complejo va a revisar la cantidad y el comprobante. Cuando se apruebe, te enviamos los carnets para imprimir.' }}</p>
+            </div>
+          } @else {
+            <div class="head">
+              <p class="sys">Convenio con el Complejo Deportivo Ledesma</p>
+              <h1>Carga de alumnos</h1>
+              <p class="muted m0">{{ c.nombre }} · código {{ c.codigo }}</p>
+            </div>
+            @if (c.estado === 'rechazado') {
+              <div class="alert bad"><mat-icon>error</mat-icon><span>La carga anterior fue rechazada. Revisá los datos y el comprobante y volvé a enviarla.</span></div>
+            }
+            <div class="ficha">
+              <app-card titulo="Alumnos">
+<div acciones><button mat-stroked-button type="button" (click)="agregar()"><mat-icon>add</mat-icon> Agregar alumno</button></div>                <div class="tw flat">
+                  <table class="rows">
+                    <thead><tr><th></th><th>DNI</th><th>Apellido</th><th>Nombre</th><th>Nacimiento</th><th></th></tr></thead>
+                    <tbody>
+                      @for (f of filas(); track $index; let i = $index) {
+                        <tr>
+                          <td class="rn">{{ i + 1 }}</td>
+                          <td><input [ngModel]="f.dni" (ngModelChange)="setDni(i, $event)" inputmode="numeric" maxlength="8" placeholder="DNI" [attr.aria-label]="'DNI alumno ' + (i + 1)"></td>
+                          <td><input [ngModel]="f.apellido" (ngModelChange)="set(i, 'apellido', $event)" placeholder="Apellido" [attr.aria-label]="'Apellido alumno ' + (i + 1)"></td>
+                          <td><input [ngModel]="f.nombre" (ngModelChange)="set(i, 'nombre', $event)" placeholder="Nombre" [attr.aria-label]="'Nombre alumno ' + (i + 1)"></td>
+                          <td><input type="date" [ngModel]="f.fechaNacimiento" (ngModelChange)="set(i, 'fechaNacimiento', $event)" [attr.aria-label]="'Nacimiento alumno ' + (i + 1)"></td>
+                          <td><button mat-icon-button type="button" (click)="quitar(i)" aria-label="Quitar"><mat-icon>close</mat-icon></button></td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </app-card>
+              <aside class="card sticky sum">
+                <h2>Resumen</h2>
+                <dl><dt>Alumnos</dt><dd>{{ validas().length }}</dd><dt>Precio por alumno</dt><dd>{{ p(c.precio) }}</dd></dl>
+                <div class="total"><span>Total a pagar</span><b>{{ p(validas().length * c.precio) }}</b></div>
+                <app-archivo-input class="mt" etiqueta="Comprobante de pago *" ayuda="Foto o PDF de la transferencia o depósito." [camara]="true" [(archivo)]="comprobante" />
+                <p class="err" role="alert">{{ error() }}</p>
+                <button mat-flat-button class="lg" (click)="enviar()" [disabled]="enviando()"><mat-icon>upload</mat-icon> Enviar para aprobación</button>
+              </aside>
+            </div>
+          }
+        } @else {
+          <div class="card empty">@if (error()) { {{ error() }} } @else { <app-cargando /> }</div>
+        }
+      </main>
+    </div>
+  

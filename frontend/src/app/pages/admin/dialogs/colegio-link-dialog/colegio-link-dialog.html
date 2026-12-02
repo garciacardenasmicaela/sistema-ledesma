@@ -1,0 +1,10 @@
+    <h2 mat-dialog-title>Link de carga · {{ d.nombre }}</h2>
+    <mat-dialog-content>
+      <p class="m0">Mandale este link al colegio. Ahí cargan a sus alumnos y adjuntan el comprobante.</p>
+      <input class="link" [value]="d.link" readonly (focus)="$any($event.target).select()" aria-label="Link de carga">
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <a mat-button [href]="d.link" target="_blank" rel="noopener">Abrir formulario</a>
+      <button mat-flat-button (click)="copiar()"><mat-icon>content_copy</mat-icon> {{ copiado() ? 'Copiado' : 'Copiar link' }}</button>
+    </mat-dialog-actions>
+  

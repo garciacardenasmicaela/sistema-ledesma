@@ -1,0 +1,68 @@
+    <app-ph titulo="Usuarios y carnets" [sub]="total() + (hayFiltros() ? ' resultados' : ' personas registradas')">
+      <a mat-flat-button routerLink="/admin/alta"><mat-icon>person_add</mat-icon> Nueva inscripción</a>
+    </app-ph>
+    <div class="toolbar">
+      <mat-form-field class="search">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput placeholder="Buscar por DNI, apellido o nombre" [ngModel]="q()" (ngModelChange)="q.set($event); pagina.set(1)" maxlength="80">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Servicio</mat-label>
+        <mat-select [ngModel]="servicio()" (ngModelChange)="servicio.set($event); pagina.set(1)">
+          <mat-option value="">Todos los servicios</mat-option>
+          <mat-option value="actividad">Actividad</mat-option><mat-option value="pileta">Pileta</mat-option><mat-option value="colonia">Colonia</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Estado</mat-label>
+        <mat-select [ngModel]="estado()" (ngModelChange)="estado.set($event); pagina.set(1)">
+          <mat-option value="">Todos los estados</mat-option>
+          @for (e of estados; track e[0]) { <mat-option [value]="e[0]">{{ e[1].texto }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <span class="sp"></span>
+      @if (sel().size) { <button mat-button (click)="limpiarSeleccion()">Quitar selección</button> }
+      <button mat-stroked-button (click)="imprimir()" [disabled]="!sel().size" matTooltip="Marcá las personas en la lista para imprimir sus carnets">
+        <mat-icon>print</mat-icon> Imprimir carnets ({{ sel().size }})</button>
+    </div>
+    <div class="tw">
+      <table class="t">
+        <thead><tr>
+          <th class="ck"><mat-checkbox [checked]="todosSel()" [indeterminate]="sel().size > 0 && !todosSel()" (change)="selTodos($event.checked)"
+            [disabled]="!habilitadosPagina().length" aria-label="Seleccionar los carnets de esta página" /></th>
+          <th>Apellido y nombre</th><th>DNI</th><th>Servicio</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+        <tbody [class.atenuado]="cargando() && lista().length">
+          @for (u of lista(); track u.id) {
+            <tr class="click" (click)="abrir(u.id)">
+              <td class="ck" (click)="$event.stopPropagation()">
+                <mat-checkbox [checked]="sel().has(u.id)" (change)="toggle(u)" [disabled]="!u.habilitado"
+                  [matTooltip]="u.habilitado ? 'Elegir para imprimir el carnet' : 'Carnet no habilitado (falta el pago)'" aria-label="Elegir para imprimir el carnet" /></td>
+              <td><strong>{{ u.apellido }}, {{ u.nombre }}</strong><small class="block">{{ u.detalle }}</small></td>
+              <td class="mono">{{ dniFmt(u.dni) }}</td>
+              <td>{{ servicioTexto(u) }}</td>
+              <td class="nowrap">{{ vence(u) }}</td>
+              <td><app-estado [estado]="u.estado" /></td>
+              <td class="r nowrap">
+                <button mat-stroked-button (click)="$event.stopPropagation(); verCarnet(u)"><mat-icon>badge</mat-icon> Ver carnet</button>
+                <a mat-stroked-button [routerLink]="['/admin/personas', u.id]" (click)="$event.stopPropagation()">Ver ficha</a></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7">
+              @if (cargando()) { <app-cargando texto="Buscando personas…" /> }
+              @else if (error()) { <app-vacio>No se pudo cargar el listado. <button mat-button (click)="reintentar()">Reintentar</button></app-vacio> }
+              @else if (hayFiltros()) { <app-vacio>No encontramos a nadie con esos datos. <button mat-button (click)="limpiar()">Limpiar filtros</button></app-vacio> }
+              @else { <app-vacio>Todavía no hay personas registradas. <a routerLink="/admin/alta">Dar de alta</a></app-vacio> }
+            </td></tr>
+          }
+        </tbody>
+      </table>
+      <mat-paginator [length]="total()" [pageIndex]="pagina() - 1" [pageSize]="porPagina()" [pageSizeOptions]="[25, 50, 100]"
+                     (page)="pagina$($event)" [disabled]="cargando()" aria-label="Páginas del listado" />
+    </div>
+    <!-- hoja de impresión de carnets (fuera de pantalla) -->
+    <div class="fuera" aria-hidden="true"><div #hoja class="hoja">
+      @for (u of seleccionados(); track u.id) {
+        <app-carnet-persona [id]="u.id" [apellido]="u.apellido" [nombre]="u.nombre" [dni]="u.dni" [servicio]="u.servicio" [detalle]="u.detalle"
+          [token]="u.carnetToken" [estado]="u.estado" [habilitado]="u.habilitado" [vence]="u.vence" />
+      }
+    </div></div>

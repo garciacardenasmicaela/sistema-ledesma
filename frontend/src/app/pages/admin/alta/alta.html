@@ -1,0 +1,216 @@
+@if (hecho(); as r) {
+  <app-ph [titulo]="r.credenciales ? 'Inscripción guardada' : 'Servicio agregado'" />
+  <div class="ficha">
+    <section class="card">
+      <div class="okbox"><mat-icon>check_circle</mat-icon><p class="m0"><b>{{ nombreHecho() }}</b> {{ r.credenciales ? 'quedó inscripto/a en' : 'ahora también está en' }} {{ r.detalle }}.</p></div>
+      @if (r.credenciales; as c) {
+        <p class="m0">Entregale estos datos para que ingrese al sistema:</p>
+        <dl class="cred"><dt>Usuario (DNI)</dt><dd>{{ c.usuario }}</dd><dt>Clave temporal</dt><dd>{{ c.claveTemporal }}</dd></dl>
+      } @else { <p class="m0 muted">Ya tenía cuenta y carnet: usa los mismos.</p> }
+      @if (!r.sinCargo) {
+        <dl class="desglose">
+          @if (r.servicioTotal) { <dt>{{ r.servicio === 'pileta' ? 'Pileta' : 'Colonia' }}</dt><dd>{{ p(r.servicioTotal) }}</dd> }
+          @if (r.cuotaTotal) { <dt>Cuota básica del mes</dt><dd>{{ p(r.cuotaTotal) }}</dd> }
+          @else if (r.cuotaYaPagada) { <dt>Cuota básica del mes</dt><dd class="okc">ya pagada</dd> }
+          <dt class="tot">Total</dt><dd class="tot">{{ p(r.total) }}</dd>
+        </dl>
+      }
+      <p class="muted sm">
+        @if (r.sinCargo) { El carnet queda <b>habilitado sin cargo</b>. }
+        @else if (r.pago) { Pago de <b>{{ p(r.total) }}</b> registrado: el carnet ya quedó <b>habilitado</b>. }
+        @else if (r.servicio === 'actividad') { El carnet se habilita cuando marques que pagó la cuota del mes. }
+        @else { El carnet se habilita cuando se registre el pago. }
+      </p>
+      <div class="cf">
+        <button mat-stroked-button (click)="imprimir()"><mat-icon>print</mat-icon> Constancia</button>
+        <button mat-stroked-button (click)="otra()">Otra inscripción</button>
+        @if (r.sinCargo || r.pago || !r.total) { <a mat-flat-button [routerLink]="['/admin/personas', r.id]">Ver ficha</a> }
+        @else if (!r.servicioTotal) { <button mat-flat-button (click)="yaPago()"><mat-icon>check</mat-icon> Ya pagó la cuota del mes</button> }
+        @else { <a mat-flat-button [routerLink]="['/admin/personas', r.id]" [queryParams]="{ pago: 1 }"><mat-icon>payments</mat-icon> Registrar pago ahora</a> }
+      </div>
+    </section>
+    <section class="card">
+      <div #constancia class="doc">
+        <header><img src="/escudo.svg" alt=""><div><small>Municipalidad de San Miguel de Tucumán · Dirección de Deportes y Recreación</small><h2 class="m0">Constancia de inscripción</h2><small>Complejo Deportivo Ledesma · Emitido el {{ f(hoy) }}</small></div></header>
+        <table>
+          <tr><th>Apellido y nombre</th><td>{{ nombreHecho() }}</td></tr>
+          <tr><th>DNI</th><td>{{ dniFmt(existente()?.dni ?? v().dni) }}</td></tr>
+          @if (!existente()) {
+            <tr><th>Domicilio</th><td>{{ v().domicilio || '—' }}</td></tr>
+            <tr><th>Obra social</th><td>{{ v().obraSocial || 'Sin obra social' }}</td></tr>
+            <tr><th>Teléfono</th><td>{{ v().telefono }} ({{ v().telefonoDe }})</td></tr>
+            <tr><th>Discapacidad</th><td>{{ v().discapacidad ? 'Sí · ' + v().tipoDiscapacidad + ' · certificado presentado' : 'No' }}</td></tr>
+            @if (v().autorizadaDirector) { <tr><th>Sin cargo</th><td>Autorizada por el director</td></tr> }
+          }
+          <tr><th>Servicio</th><td>{{ r.detalle }}</td></tr>
+          <tr><th>Importe</th><td>{{ r.sinCargo ? 'Sin cargo' : p(r.total) + (r.cuotaTotal ? ' (incluye la cuota básica del mes)' : '') }}</td></tr>
+          @if (r.credenciales; as c) { <tr><th>Usuario / clave temporal</th><td>{{ c.usuario }} / {{ c.claveTemporal }}</td></tr> }
+        </table>
+        <div class="sig"><span>Firma del titular</span><span>Administración del complejo</span></div>
+      </div>
+    </section>
+  </div>
+} @else {
+  <app-ph titulo="Nueva inscripción" sub="Empezá por el DNI: si la persona ya está en el sistema, solo se le agrega el servicio." />
+  <form class="alta" [formGroup]="form" (ngSubmit)="guardar()" novalidate autocomplete="off">
+    <div class="stack">
+      <section class="card">
+        <h2><span class="num">1</span>¿Quién es?</h2>
+        <div class="fg">
+          <mat-form-field><mat-label>DNI</mat-label><input matInput formControlName="dni" inputmode="numeric" maxlength="8" placeholder="Sin puntos" (blur)="revisarDni()" (keydown.enter)="$event.preventDefault(); revisarDni()" required>
+            <mat-hint>{{ buscandoDni() ? 'Buscando…' : 'Si ya está en el sistema, se le agrega el servicio.' }}</mat-hint></mat-form-field>
+          @if (existente(); as e) {
+            <div class="existe full">
+              <mat-icon>how_to_reg</mat-icon>
+              <div>
+                <b>{{ e.apellido }}, {{ e.nombre }}</b> ya está en el sistema
+                <small class="block muted">
+                  @if (e.inscripciones.length) { Está en: {{ detallesExistente() }} · } @else { Sin inscripciones activas · }
+                  @if (e.exento) { no paga ({{ e.discapacidad ? 'discapacidad' : 'autorizada por el director' }}) }
+                  @else if (e.cuotaMes) { cuota del mes pagada }
+                  @else { debe la cuota del mes }
+                </small>
+              </div>
+              <a mat-button [routerLink]="['/admin/personas', e.id]">Ver ficha</a>
+              <button mat-button type="button" (click)="cambiarPersona()">Otra persona</button>
+            </div>
+          } @else {
+          <mat-form-field><mat-label>Fecha de nacimiento</mat-label><input matInput type="date" formControlName="fechaNacimiento" [max]="hoy" required></mat-form-field>
+          <mat-form-field><mat-label>Apellido</mat-label><input matInput formControlName="apellido" required></mat-form-field>
+          <mat-form-field><mat-label>Nombre</mat-label><input matInput formControlName="nombre" required></mat-form-field>
+          <mat-form-field class="full"><mat-label>Domicilio</mat-label><input matInput formControlName="domicilio" placeholder="Calle, número y barrio"></mat-form-field>
+          <mat-form-field>
+            <mat-label>Obra social</mat-label>
+            <input matInput formControlName="obraSocial" [matAutocomplete]="os" placeholder="Elegí o escribí">
+            <mat-autocomplete #os="matAutocomplete">@for (o of cat()?.obrasSociales ?? []; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-autocomplete>
+          </mat-form-field>
+          <mat-form-field><mat-label>Teléfono de contacto</mat-label><input matInput formControlName="telefono" inputmode="tel" placeholder="381 …" required></mat-form-field>
+          <mat-form-field>
+            <mat-label>¿De quién es el teléfono?</mat-label>
+            <mat-select formControlName="telefonoDe">@for (t of telefonoDe; track t) { <mat-option [value]="t">{{ t }}</mat-option> }</mat-select>
+          </mat-form-field>
+          <div class="full">
+            <p class="lbl">¿Tiene alguna discapacidad?</p>
+            <mat-radio-group formControlName="discapacidad" class="yn" aria-label="¿Tiene alguna discapacidad?">
+              <mat-radio-button [value]="false">No</mat-radio-button><mat-radio-button [value]="true">Sí</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          @if (v().discapacidad) {
+            <mat-form-field>
+              <mat-label>¿Cuál?</mat-label>
+              <mat-select formControlName="tipoDiscapacidad" required>@for (t of cat()?.tiposDiscapacidad ?? []; track t) { <mat-option [value]="t">{{ t }}</mat-option> }</mat-select>
+            </mat-form-field>
+            <app-archivo-input etiqueta="Certificado de discapacidad *" [camara]="true" [(archivo)]="certificado" />
+            <div class="alert info full m0"><mat-icon>check_circle</mat-icon><span>Con el certificado de discapacidad <b>no abona nada</b>: el carnet sale sin cargo.</span></div>
+          }
+          <div class="full">
+            <p class="lbl">¿Persona autorizada por el director?</p>
+            <mat-radio-group formControlName="autorizadaDirector" class="yn" aria-label="¿Persona autorizada por el director?">
+              <mat-radio-button [value]="false">No</mat-radio-button><mat-radio-button [value]="true">Sí</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          @if (v().autorizadaDirector && !v().discapacidad) {
+            <div class="alert info full m0"><mat-icon>verified</mat-icon><span>Autorizada por el director: <b>no paga ninguna actividad</b>. El carnet sale sin cargo.</span></div>
+          }
+          }
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span>¿A qué se inscribe?</h2>
+        <div class="opts" role="radiogroup" aria-label="Servicio">
+          <label class="opt"><input type="radio" formControlName="servicio" value="actividad"><span><mat-icon>sports_soccer</mat-icon><b>Actividades</b><small>Cualquier clase con profe</small></span></label>
+          <label class="opt"><input type="radio" formControlName="servicio" value="pileta"><span><mat-icon>pool</mat-icon><b>Pileta</b><small>Temporada de verano</small></span></label>
+          <label class="opt"><input type="radio" formControlName="servicio" value="colonia"><span><mat-icon>child_care</mat-icon><b>Colonia</b><small>Solo chicos, por cupo</small></span></label>
+        </div>
+        <div class="fg mt">
+          @switch (v().servicio) {
+            @case ('actividad') {
+              <div class="alert info full m0"><mat-icon>groups</mat-icon><span>Con la cuota básica ({{ p(cat()?.precios?.['act']) }} por mes) puede ir a <b>cualquier actividad</b>. No hace falta elegir: cada profe lo suma a su lista de alumnos con el DNI.</span></div>
+              @if (yaEn().has('actividad')) { <div class="alert warn full m0"><mat-icon>info</mat-icon><span>Ya está inscripta en actividades.</span></div> }
+            }
+            @case ('pileta') {
+              @if (pileta() && !pileta()!.abierta) { <div class="alert warn full"><mat-icon>warning</mat-icon><span>La inscripción a la pileta está cerrada.</span></div> }
+              <mat-form-field class="full">
+                <mat-label>Plan</mat-label>
+                <mat-select formControlName="plan">@for (pl of cat()?.planes ?? []; track pl.codigo) { <mat-option [value]="pl.codigo">{{ pl.nombre }} · {{ p(cat()?.precios?.[pl.codigo]) }}</mat-option> }</mat-select>
+              </mat-form-field>
+              @if (v().plan?.startsWith('f')) {
+                <mat-form-field class="full"><mat-label>Integrantes del grupo familiar</mat-label>
+                  <textarea matInput formControlName="integrantes" rows="3" placeholder="Uno por línea: Apellido, Nombre – DNI"></textarea>
+                  <mat-hint>Se carga al titular y se listan los integrantes.</mat-hint></mat-form-field>
+              }
+            }
+            @case ('colonia') {
+              @if (colonia() && !colonia()!.abierta) { <div class="alert warn full"><mat-icon>warning</mat-icon><span>La inscripción a la colonia está cerrada.</span></div> }
+              <mat-form-field><mat-label>Cantidad de chicos (hermanos)</mat-label><input matInput type="number" min="1" max="6" formControlName="hermanos">
+                <mat-hint>1 chico {{ p(cat()?.precios?.['col1']) }} · si van 2 o más hermanos, {{ p(cat()?.precios?.['colh']) }} cada uno.</mat-hint></mat-form-field>
+              <div><p class="lbl">Cupo disponible</p><b class="cupo-n">{{ libresColonia() }} de {{ colonia()?.cupo ?? 250 }}</b></div>
+            }
+          }
+        </div>
+      </section>
+
+      @if (!sinCargo() && v().servicio) {
+        <section class="card">
+          <h2><span class="num">3</span>Descuento</h2>
+          <div class="fg">
+            <mat-form-field>
+              <mat-label>Descuento</mat-label>
+              <mat-select formControlName="descuento">
+                @for (d of cat()?.descuentos ?? []; track d.codigo) { <mat-option [value]="d.codigo">{{ d.nombre }}{{ d.pct ? (d.pct === 100 ? ' (sin cargo)' : ' (' + d.pct + '%)') : '' }}</mat-option> }
+              </mat-select>
+            </mat-form-field>
+            @if (descuentoInfo()?.pct === 100) {
+              <mat-form-field><mat-label>Autorizado por</mat-label><input matInput formControlName="autorizadoPor" placeholder="Nombre del Director" required>
+                <mat-hint>Queda registrado quién lo autorizó.</mat-hint></mat-form-field>
+            } @else if (v().descuento) {
+              @if (descuentoInfo()?.requisito) { <p class="muted sm full m0">Tiene que presentar: <b>{{ descuentoInfo()?.requisito }}</b></p> }
+              <app-archivo-input etiqueta="Comprobante del descuento" [ayuda]="descuentoInfo()?.requisito ?? ''" [camara]="true" [(archivo)]="descArchivo" />
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="card sticky sum">
+      <h2>Resumen</h2>
+      <dl>
+        <dt>Persona</dt><dd>{{ nombreHecho() || '—' }}</dd>
+        <dt>Servicio</dt><dd>{{ servicioTexto() }}</dd>
+        @if (v().servicio) { <dt>Detalle</dt><dd>{{ detalle() }}</dd> }
+        @if (sinCargo()) { <dt>{{ motivoSinCargo() === 'certificado de discapacidad' ? 'Discapacidad' : 'Autorizada por el director' }}</dt><dd class="okc">Sin cargo</dd> }
+        @else if (v().servicio) {
+          @if (v().servicio !== 'actividad') {
+            <dt>{{ v().servicio === 'pileta' ? 'Pileta' : 'Colonia' }}</dt><dd>{{ p(precio().base) }}</dd>
+            @if (precio().pct) { <dt>Descuento</dt><dd class="okc">− {{ precio().pct }}%</dd> }
+          }
+          <dt>Cuota básica del mes</dt>
+          <dd>@if (cuota().ya) { <span class="okc">ya pagada</span> } @else { {{ p(cuota().total) }} }</dd>
+        }
+      </dl>
+      <div class="total"><span>Total a pagar</span>
+        <b>{{ !v().servicio ? '—' : sinCargo() ? 'Sin cargo' : p(totalAPagar()) }}</b></div>
+      @if (v().servicio && !sinCargo() && cuota().cobra) { <p class="muted xs m0">La cuota básica se paga todos los meses e incluye las actividades.</p> }
+      <div class="pago" [class.off]="sinCargo()">
+        <p class="lbl">¿Pagó?</p>
+        <mat-radio-group formControlName="pago" class="yn" aria-label="¿Pagó?">
+          <mat-radio-button [value]="false">No</mat-radio-button><mat-radio-button [value]="true">Sí</mat-radio-button>
+        </mat-radio-group>
+        @if (sinCargo()) { <p class="muted xs m0">No paga ({{ motivoSinCargo() }}).</p> }
+        @else if (v().pago) {
+          <mat-form-field class="medio" subscriptSizing="dynamic"><mat-label>Cómo pagó</mat-label>
+            <mat-select formControlName="medioPago"><mat-option value="Efectivo">Efectivo</mat-option><mat-option value="Transferencia">Transferencia</mat-option><mat-option value="Depósito">Depósito</mat-option></mat-select></mat-form-field>
+        }
+      </div>
+      <p class="muted sm">
+        @if (sinCargo()) { Con {{ motivoSinCargo() }} no abona nada. El carnet queda habilitado al guardar. }
+        @else if (v().pago) { Al guardar se registra el pago y el carnet queda habilitado. }
+        @else if (v().servicio === 'actividad') { Si no paga ahora, después lo marcás en Pagos → Cuota del mes. }
+        @else if (v().servicio) { El carnet se habilita cuando se registra el pago. }
+      </p>
+      <p class="err" role="alert">{{ error() }}</p>
+      <button mat-flat-button class="lg" [disabled]="guardando()"><mat-icon>check</mat-icon> {{ guardando() ? 'Guardando…' : existente() ? 'Agregar servicio' : 'Guardar inscripción' }}</button>
+    </aside>
+  </form>
+}

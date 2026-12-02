@@ -1,0 +1,30 @@
+    <mat-toolbar class="hdr">
+      @if (movil()) { <button mat-icon-button (click)="nav.toggle()" aria-label="Abrir menú"><mat-icon>menu</mat-icon></button> }
+      <a class="brand" [routerLink]="inicio()">
+        <img src="/escudo.svg" alt="" class="iso">
+        <span><small>Sistema de gestión</small><strong>Complejo Deportivo Ledesma</strong></span>
+      </a>
+      <span class="sp"></span>
+      <span class="role">{{ menu().titulo }}</span>
+      <button mat-button [matMenuTriggerFor]="cuenta" class="who"><mat-icon>account_circle</mat-icon><span class="whon">{{ auth.usuario()?.nombre }}</span></button>
+      <mat-menu #cuenta="matMenu">
+        <a mat-menu-item routerLink="/clave"><mat-icon>key</mat-icon> Cambiar mi clave</a>
+        <button mat-menu-item (click)="auth.salir()"><mat-icon>logout</mat-icon> Salir</button>
+      </mat-menu>
+    </mat-toolbar>
+    <mat-sidenav-container class="cont">
+      <mat-sidenav #nav [mode]="movil() ? 'over' : 'side'" [opened]="!movil()" class="side">
+        <div class="side-who"><b>{{ menu().titulo }}</b><small>{{ auth.usuario()?.nombre }}</small></div>
+        @for (g of menu().grupos; track g[0]) {
+          <h4>{{ g[0] }}</h4>
+          @for (it of g[1]; track it[0]) {
+            <a [routerLink]="it[0]" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: it[0] === '/admin' || it[0] === '/profe' }" (click)="movil() && nav.close()">
+              <mat-icon>{{ it[2] }}</mat-icon><span>{{ it[1] }}</span>
+              @if (it[3] && badges.contadores()[it[3]]) { <span class="n">{{ badges.contadores()[it[3]] }}</span> }
+            </a>
+          }
+        }
+      </mat-sidenav>
+      <mat-sidenav-content><main class="main"><router-outlet /><app-como-funciona /></main></mat-sidenav-content>
+    </mat-sidenav-container>
+  

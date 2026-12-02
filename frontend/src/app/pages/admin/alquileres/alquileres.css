@@ -1,0 +1,61 @@
+/* resumen arriba a la derecha */
+.resumen { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 700; }
+.pill.hoy, .badge.hoy { background: var(--sun); color: #3D3300; }
+.pill.proximo, .badge.proximo { background: #E6F0FF; color: var(--blue-d); }
+.pill.paso, .badge.paso { background: var(--gray-bg); color: var(--muted); }
+
+/* lista: 10 filas visibles (≈ 84px c/u) y el resto con scroll */
+.alq { list-style: none; margin: 0 -4px; padding: 0 4px; max-height: 840px; overflow-y: auto; scroll-behavior: smooth; overscroll-behavior: contain; }
+.alq li { display: grid; grid-template-columns: 58px 1fr auto auto; grid-template-areas: 'fecha info docs estado'; gap: 14px; align-items: center; min-height: 84px; padding: 10px 6px; border-top: 1px solid var(--line); }
+.fecha { grid-area: fecha; } .info { grid-area: info; } .docs { grid-area: docs; } .estado { grid-area: estado; }
+.alq li:first-child { border-top: 0; }
+/* toda la fila pintada según cuándo es */
+.alq li { border-radius: 12px; border-top: 0; margin-bottom: 6px; padding: 10px 12px; border-left: 5px solid transparent; }
+.alq li.hoy { background: #FFF8CC; border-left-color: var(--sun); }
+.alq li.proximo { background: #EEF4FF; border-left-color: var(--blue); }
+.alq li.paso { background: #F2F3F5; border-left-color: #C5CAD3; }
+.alq li.paso .info strong, .alq li.paso .det { color: var(--muted); }
+.alq li.paso .fecha { background: #E3E6EB; color: var(--muted); }
+.alq li.proximo .fecha { background: #fff; }
+.alq li.cancelada strong { text-decoration: line-through; color: var(--muted); }
+
+.fecha { width: 58px; height: 62px; border-radius: 12px; background: #E6F0FF; color: var(--blue-d); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+.fecha b { font-family: var(--head); font-size: 1.45rem; }
+.fecha small { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.alq li.hoy .fecha { background: var(--sun); color: #3D3300; }
+.alq li.hoy .badge.hoy { background: #3D3300; color: var(--sun); }
+.alq li.proximo .badge.proximo { background: var(--blue); color: #fff; }
+.alq li.paso .badge.paso { background: #D5D9E0; }
+
+.info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.info strong { font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { align-self: flex-start; border-radius: 6px; padding: 1px 8px; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.det { display: flex; align-items: center; gap: 4px; font-size: .86rem; color: var(--ink); flex-wrap: wrap; }
+.det mat-icon { width: 15px; height: 15px; font-size: 15px; color: var(--muted); }
+.det i { color: var(--line); font-style: normal; margin: 0 2px; }
+
+.docs { display: flex; gap: 0; }
+.docs mat-icon { color: var(--line); }
+.docs .okc { color: var(--ok, #1E7B45); }
+.estado { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 150px; }
+.acc { display: flex; gap: 4px; }
+.pie { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: .82rem; }
+.pie mat-icon { width: 16px; height: 16px; font-size: 16px; }
+
+/* historial anual */
+.anios { list-style: none; margin: 0; padding: 0; }
+.anios li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.anios li:first-child { border-top: 0; padding-top: 0; }
+.anios .ico { width: 36px; height: 36px; border-radius: 10px; background: #FDECEA; color: #B3261E; display: grid; place-items: center; flex: none; }
+.anios .tx { flex: 1; display: flex; flex-direction: column; }
+.mt { display: block; margin-top: 16px; }
+
+/* pantallas angostas: la fecha a la izquierda y abajo, en una sola línea, archivos + estado + acciones */
+@media (max-width: 900px) {
+  .alq li { grid-template-columns: 58px auto 1fr; grid-template-areas: 'fecha info info' 'fecha docs estado'; row-gap: 4px; min-height: 0; align-items: start; }
+  .fecha { align-self: start; }
+  .docs { margin-left: -8px; }
+  .estado { flex-direction: row; align-items: center; justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
+  .alq { max-height: 1000px; }
+}

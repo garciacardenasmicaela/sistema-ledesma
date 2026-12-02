@@ -1,0 +1,51 @@
+    <app-ph titulo="Mis pagos" />
+    @if (mi.yo(); as u) {
+      @if (!pagables().length) {
+        <section class="card" style="max-width:680px">
+          <div class="ch"><h2>{{ u.discapacidad || u.autorizadaDirector ? 'Carnet sin cargo' : 'Cuota básica mensual' }}</h2><app-estado [estado]="u.estado" /></div>
+          <p class="m0">{{ u.discapacidad ? 'No abonás nada: tu carnet es sin cargo por el certificado de discapacidad.' : u.autorizadaDirector ? 'No abonás nada: tu carnet es sin cargo por autorización del director.' :
+            'La cuota básica (' + p(u.cuotaTotal ?? 0) + ' por mes, incluye tus actividades) se paga en la administración del complejo. Cuando pagás, administración lo marca en el sistema y tu carnet queda habilitado.' }}</p>
+        </section>
+      } @else {
+        <div class="grid g3 mb">
+          <div class="card stat"><small>Estado</small><app-estado [estado]="ins()!.estado" /></div>
+          <div class="card stat"><small>{{ ins()!.estado === 'pendiente' ? 'Primer pago' : 'Vencimiento' }}</small><b>{{ ins()!.estado === 'pendiente' ? 'Pendiente' : f(ins()!.vence) }}</b></div>
+          <div class="card stat"><small>Importe</small><b>{{ p(ins()!.total) }}</b>@if (ins()!.descuentoPct) { <small class="okc"> (−{{ ins()!.descuentoPct }}%)</small> }</div>
+        </div>
+        <div class="ficha">
+          <div class="stack">
+            <app-card titulo="Subir comprobante">
+              <ol class="pasos"><li>Pagá por los canales habilitados por la Dirección de Deportes.</li><li>Sacale una foto o descargá el comprobante.</li><li>Subilo acá. Administración lo revisa y tu carnet se habilita.</li></ol>
+              <div class="fg">
+                @if (pagables().length > 1) {
+                  <mat-form-field class="full"><mat-label>¿Qué pagaste?</mat-label>
+                    <mat-select [ngModel]="insId()" (ngModelChange)="elegir($event)">@for (i of pagables(); track i.id) { <mat-option [value]="i.id">{{ i.detalle }}</mat-option> }</mat-select></mat-form-field>
+                }
+                <mat-form-field><mat-label>Importe pagado</mat-label><span matTextPrefix>$&nbsp;</span><input matInput type="number" min="1" [(ngModel)]="monto"></mat-form-field>
+                <mat-form-field><mat-label>Fecha del pago</mat-label><input matInput type="date" [(ngModel)]="fechaPago" [max]="hoy"></mat-form-field>
+                <app-archivo-input class="full" etiqueta="Comprobante *" ayuda="Foto o PDF de la transferencia." [camara]="true" [(archivo)]="archivo" />
+              </div>
+              <p class="err">{{ error() }}</p>
+              <button mat-flat-button class="lg" (click)="enviar()" [disabled]="enviando()"><mat-icon>upload</mat-icon> Enviar comprobante</button>
+            </app-card>
+            <app-card titulo="Historial de pagos">
+              @if (ins()!.pagos.length) {
+                <div class="tw flat"><table class="t"><thead><tr><th>Fecha</th><th>Importe</th><th>Medio</th></tr></thead>
+                  <tbody>@for (x of ins()!.pagos; track x.id) { <tr><td>{{ f(x.fecha) }}</td><td>{{ p(x.monto) }}</td><td>{{ x.medio }}</td></tr> }</tbody></table></div>
+              } @else { <app-vacio>Todavía no hay pagos registrados.</app-vacio> }
+            </app-card>
+          </div>
+          <div>
+            <app-card titulo="Comprobantes enviados" class="sticky">
+              @if (u.comprobantes.length) {
+                <ul class="clist">@for (c of u.comprobantes; track c.id) {
+                  <li><span><strong>{{ p(c.monto) }}</strong><small>Pago del {{ f(c.fecha) }}@if (c.motivo) { · {{ c.motivo }} }@if (c.mensaje) { · “{{ c.mensaje }}” }</small></span>
+                    <app-chip [tono]="comp[c.estado][1]">{{ comp[c.estado][0] }}</app-chip></li>
+                }</ul>
+              } @else { <app-vacio>Todavía no enviaste comprobantes.</app-vacio> }
+            </app-card>
+          </div>
+        </div>
+      }
+    } @else { <div class="card">@if (mi.error()) { <app-vacio>{{ mi.error() }}</app-vacio> } @else { <app-cargando /> }</div> }
+  

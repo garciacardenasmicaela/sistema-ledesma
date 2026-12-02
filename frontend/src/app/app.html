@@ -1,0 +1,9 @@
+@if (carga.ocupado()) {
+  <mat-progress-bar class="barra-global" mode="indeterminate" aria-label="Cargando" />
+}
+<router-outlet />
+@if (carga.visible()) {
+  <div class="cargando-global" role="status" aria-live="polite">
+    <div class="caja"><mat-spinner diameter="38" /><span>Cargando…</span></div>
+  </div>
+}

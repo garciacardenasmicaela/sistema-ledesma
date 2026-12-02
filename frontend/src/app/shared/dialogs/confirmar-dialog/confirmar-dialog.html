@@ -1,0 +1,7 @@
+    <h2 mat-dialog-title>{{ d.titulo }}</h2>
+    @if (d.texto) { <mat-dialog-content><p class="m0">{{ d.texto }}</p></mat-dialog-content> }
+    <mat-dialog-actions align="end">
+      <button mat-button [mat-dialog-close]="false">{{ d.no ?? 'Cancelar' }}</button>
+      <button mat-flat-button [class.btn-bad]="d.peligro" [mat-dialog-close]="true" cdkFocusInitial>{{ d.si ?? 'Confirmar' }}</button>
+    </mat-dialog-actions>
+  

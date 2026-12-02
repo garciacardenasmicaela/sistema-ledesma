@@ -1,0 +1,54 @@
+    <app-ph titulo="Colegios con convenio" [sub]="'Cada colegio carga a sus alumnos con un link. ' + p(precio()) + ' por alumno.'">
+      <button mat-flat-button (click)="nuevo()"><mat-icon>add</mat-icon> Nuevo colegio</button>
+    </app-ph>
+    <div class="grid g3">
+      @for (c of lista(); track c.id) {
+        <article class="card col">
+          <div class="ch"><h3>{{ c.nombre }}</h3><app-chip [tono]="estado[c.estado][1]">{{ estado[c.estado][0] }}</app-chip></div>
+          <dl class="dl2">
+            <dt>Contacto</dt><dd>{{ c.contacto || '—' }}</dd><dt>Código</dt><dd>{{ c.codigo }}</dd>
+            <dt>Alumnos</dt><dd>{{ c.alumnos }}</dd><dt>Total</dt><dd>{{ p(c.total) }}</dd>
+            @if (c.enviadoEn) { <dt>Enviado</dt><dd>{{ f(c.enviadoEn) }}</dd> }
+          </dl>
+          <div class="cf">
+            @switch (c.estado) {
+              @case ('por_aprobar') {
+                <button mat-button (click)="alumnos(c)"><mat-icon>group</mat-icon> Alumnos</button>
+                <button mat-button (click)="comprobante(c)">Comprobante</button>
+                <button mat-stroked-button class="btn-bad" (click)="rechazar(c)">Rechazar</button>
+                <button mat-flat-button class="btn-ok" (click)="aprobar(c)"><mat-icon>check</mat-icon> Aprobar</button>
+              }
+              @case ('aprobado') {
+                <button mat-button (click)="resumen(c)"><mat-icon>description</mat-icon> Constancia</button>
+                <button mat-flat-button (click)="carnets(c)"><mat-icon>print</mat-icon> Carnets ({{ c.alumnos }})</button>
+              }
+              @default {
+                <button mat-stroked-button (click)="link(c)"><mat-icon>link</mat-icon> Link de carga</button>
+              }
+            }
+          </div>
+        </article>
+      } @empty { <div class="card"><app-vacio>Todavía no hay colegios.</app-vacio></div> }
+    </div>
+    <div class="fuera" aria-hidden="true">
+      <div #hoja>
+        @if (imp(); as d) {
+          @if (modo() === 'carnets') {
+            <div class="hoja">@for (a of d.alumnos; track $index) {
+              <app-carnet tipo="Colegio" [nombre]="a.apellido.toUpperCase() + ', ' + a.nombre" [dniNum]="a.dni" etiqueta="Institución" [detalle]="d.nombre"
+                [qrTexto]="'Complejo Deportivo Ledesma · ' + d.codigo + ' · DNI ' + a.dni" [numero]="d.codigo" [leyenda]="'Convenio ' + anio" />
+            }</div>
+          } @else {
+            <div class="doc">
+              <header><img src="/escudo.svg" alt=""><div><small>Municipalidad de San Miguel de Tucumán · Dirección de Deportes y Recreación</small><h2 class="m0">Constancia de convenio · {{ d.nombre }}</h2><small>Complejo Deportivo Ledesma · Emitido el {{ f(hoy) }}</small></div></header>
+              <table><tr><th>Institución</th><td>{{ d.nombre }} ({{ d.codigo }})</td></tr><tr><th>Cantidad de alumnos</th><td>{{ d.alumnos.length }}</td></tr>
+                <tr><th>Precio por alumno</th><td>{{ p(d.precio) }}</td></tr><tr><th>Total</th><td><b>{{ p(d.total) }}</b></td></tr>
+                <tr><th>Fecha de envío</th><td>{{ f(d.enviadoEn) }}</td></tr><tr><th>Aprobado</th><td>{{ f(d.aprobadoEn) }}</td></tr></table>
+              <table><tr><th>#</th><th>Apellido y nombre</th><th>DNI</th></tr>
+                @for (a of d.alumnos; track $index; let i = $index) { <tr><td>{{ i + 1 }}</td><td>{{ a.apellido }}, {{ a.nombre }}</td><td>{{ dniFmt(a.dni) }}</td></tr> }</table>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  

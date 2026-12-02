@@ -1,0 +1,33 @@
+    <app-ph titulo="Mi perfil y carnet" />
+    @if (p(); as p) {
+      <div class="ficha">
+        <div class="stack">
+          <app-card titulo="Mis datos">
+            <div class="fg">
+              <mat-form-field><mat-label>Nombre y apellido</mat-label><input matInput [value]="p.nombreCompleto" disabled></mat-form-field>
+              <mat-form-field><mat-label>DNI</mat-label><input matInput [value]="dniFmt(p.dni)" disabled></mat-form-field>
+              <mat-form-field><mat-label>Teléfono</mat-label><input matInput [(ngModel)]="m.telefono"></mat-form-field>
+              <mat-form-field><mat-label>Email</mat-label><input matInput type="email" [(ngModel)]="m.email"></mat-form-field>
+              <mat-form-field class="full"><mat-label>Sobre mí</mat-label><textarea matInput rows="3" [(ngModel)]="m.bio"></textarea><mat-hint>Lo ve administración.</mat-hint></mat-form-field>
+            </div>
+            <p class="err">{{ error() }}</p>
+            <button mat-flat-button (click)="guardar()">Guardar cambios</button>
+          </app-card>
+          <app-card titulo="Foto de perfil">
+            <div class="foto">
+              <div class="avatar">@if (p.foto) { <img [src]="'/api/fotos/' + p.foto" alt="Tu foto"> } @else { {{ ini(p.nombreCompleto) }} }</div>
+              <div><p class="muted sm m0" style="margin-bottom:10px">Se usa en tu carnet. Una foto de frente y con buena luz.</p>
+                <button mat-stroked-button (click)="input.click()"><mat-icon>upload</mat-icon> Subir foto</button>
+                <input #input type="file" accept="image/*" hidden (change)="foto($event)"></div>
+            </div>
+          </app-card>
+        </div>
+        <div>
+          <app-card titulo="Carnet de profesor" class="sticky">
+<div acciones><button mat-stroked-button (click)="impresion.imprimir(carnet)"><mat-icon>print</mat-icon> Imprimir</button></div>            <div #carnet><app-carnet-profe [p]="p" /></div>
+            <p class="muted xs" style="text-align:center;margin:12px 0 0">Carnet de identificación en el complejo.</p>
+          </app-card>
+        </div>
+      </div>
+    }
+  

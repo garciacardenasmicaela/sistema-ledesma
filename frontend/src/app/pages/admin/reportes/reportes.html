@@ -1,0 +1,32 @@
+    <app-ph titulo="Reportes" sub="Cuántas personas hay en cada actividad y cómo están los pagos.">
+      <button mat-stroked-button (click)="csvUsuarios()"><mat-icon>download</mat-icon> Usuarios (Excel)</button>
+      <button mat-stroked-button (click)="csvActividades()"><mat-icon>download</mat-icon> Por actividad (Excel)</button>
+    </app-ph>
+    @if (r(); as r) {
+      <div class="grid g4">
+        <app-kpi titulo="Personas registradas" [valor]="r.total" sub="en todos los servicios" tono="info" icono="group" link="/admin/usuarios" />
+        <app-kpi titulo="En actividades" [valor]="r.porServicio.actividad" sub="inscripciones" tono="ok" icono="sports_soccer" link="/admin/actividades" />
+        <app-kpi titulo="En pileta" [valor]="r.porServicio.pileta" sub="inscripciones" tono="info" icono="pool" link="/admin/temporadas" />
+        <app-kpi titulo="En colonia" [valor]="r.porServicio.colonia" [sub]="r.colonia.ocupados + ' chicos de ' + r.colonia.cupo" tono="warn" icono="child_care" link="/admin/temporadas" />
+      </div>
+      <div class="grid g2 mt">
+        <app-card titulo="Personas por actividad">
+          <app-barras-ocupacion [items]="barras()" />
+        </app-card>
+        <app-card titulo="Estado de los pagos">
+          <div class="stackbar">@for (e of estados; track e[0]) { <span [class]="'sb-' + e[0]" [style.width.%]="(r.porEstado[e[0]] / Math.max(1, r.total)) * 100" [title]="e[1].texto + ': ' + r.porEstado[e[0]]"></span> }</div>
+          <div class="lg">@for (e of estados; track e[0]) { <span><i [class]="'sb-' + e[0]"></i>{{ e[1].texto }}: <b>{{ r.porEstado[e[0]] }}</b></span> }</div>
+          <div class="mini2"><div><small>Pagos registrados en {{ mes }}</small><b>{{ p(r.pagosMes) }}</b></div><div><small>Comprobantes por aprobar</small><b>{{ r.comprobantesPendientes }}</b></div></div>
+        </app-card>
+      </div>
+      <app-card titulo="Detalle por actividad" class="mt">
+        <div class="tw flat"><table class="t">
+          <thead><tr><th>Actividad</th><th>Tipo</th><th>Profesor</th><th class="r">Inscriptos</th><th class="r">Cupo</th><th class="r">Ocupación</th><th class="r">Sin pagar</th></tr></thead>
+          <tbody>@for (a of r.actividades; track a.id) {
+            <tr><td><strong>{{ a.nombre }}</strong></td><td><span class="tag" [class]="a.tipo === 'interna' ? 'int' : 'ext'">{{ a.tipo === 'interna' ? 'Interna' : 'Externa' }}</span></td>
+              <td>{{ a.profesor || '—' }}</td><td class="r">{{ a.inscriptos }}</td><td class="r">{{ a.cupo }}</td><td class="r">{{ pct(a.inscriptos, a.cupo) }}%</td><td class="r">{{ a.sinPagar }}</td></tr>
+          }</tbody>
+        </table></div>
+      </app-card>
+    }
+  

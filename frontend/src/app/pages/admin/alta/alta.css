@@ -1,0 +1,27 @@
+    .alta { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    .yn { display: flex; gap: 18px; }
+    .cupo-n { font-family: var(--head); font-size: 1.4rem; }
+    .okbox { display: flex; gap: 12px; align-items: center; background: var(--ok-bg); color: #0A5C2F; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+    .okbox mat-icon { width: 36px; height: 36px; font-size: 36px; }
+    .lg { width: 100%; height: 48px; }
+    .doc { padding: 8px; } .doc table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+    .doc th, .doc td { border: 1px solid #D7DFEC; padding: 8px 10px; text-align: left; font-size: .9rem; } .doc th { width: 36%; background: #F4F7FC; }
+    .doc header { display: flex; gap: 12px; align-items: center; border-bottom: 2px solid var(--navy); padding-bottom: 10px; }
+    .doc header img { width: 44px; } .doc header small { display: block; color: var(--muted); font-size: .75rem; }
+    .sig { display: flex; justify-content: space-between; margin-top: 60px; } .sig span { border-top: 1px solid #333; padding-top: 6px; width: 40%; text-align: center; font-size: .85rem; }
+    @media (max-width: 1100px) { .alta { grid-template-columns: 1fr; } }
+  
+
+.pago { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--bg); }
+.pago.off { opacity: .6; }
+.pago .lbl { margin: 0 0 4px; }
+.pago .medio { width: 100%; margin-top: 8px; }
+.xs { font-size: .78rem; }
+
+.existe { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #EAF7EF; border: 1px solid #BFE3CC; border-radius: 12px; padding: 12px 14px; }
+.existe > mat-icon { color: var(--ok); }
+.existe > div { flex: 1; min-width: 200px; }
+.desglose { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 12px 0; padding: 12px 14px; background: var(--bg); border-radius: 12px; }
+.desglose dt, .desglose dd { margin: 0; }
+.desglose dd { text-align: right; font-weight: 600; }
+.desglose .tot { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 700; }

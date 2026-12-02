@@ -1,0 +1,52 @@
+    <app-ph titulo="Profesores" sub="Profes de la Dirección de Deportes y profes externos que piden un espacio.">
+      <button mat-flat-button (click)="nuevo()"><mat-icon>person_add</mat-icon> Nuevo profesor</button>
+    </app-ph>
+    <nav mat-tab-nav-bar [tabPanel]="panel" mat-stretch-tabs="false" class="tabs-top">
+      <a mat-tab-link routerLink="/admin/profesores" [active]="tab() === 'lista'">Profesores <span class="chip gray tc">{{ profes().length }}</span></a>
+      <a mat-tab-link routerLink="/admin/profesores/solicitudes" [active]="tab() === 'solicitudes'">Solicitudes <span class="chip gray tc">{{ pendientes() }}</span></a>
+    </nav>
+    <mat-tab-nav-panel #panel>
+      @if (tab() === 'lista') {
+        <div class="tw"><table class="t">
+          <thead><tr><th>Profesor</th><th>DNI</th><th>Tipo</th><th>Disciplinas</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            @for (p of profes(); track p.id) {
+              <tr>
+                <td><strong>{{ p.nombreCompleto }}</strong><small class="block">{{ p.telefono || '' }}</small></td>
+                <td class="mono">{{ dniFmt(p.dni) }}</td>
+                <td><span class="tag" [class]="p.tipo === 'municipal' ? 'int' : 'ext'">{{ p.tipo === 'municipal' ? 'Dirección de Deportes' : 'Externo' }}</span></td>
+                <td>{{ p.disciplinas.join(', ') || '—' }}</td>
+                <td>@if (p.estado === 'aprobado') { <app-chip tono="ok">Aprobado</app-chip> } @else if (p.estado === 'pendiente') { <app-chip tono="warn">Pendiente de aprobación</app-chip> } @else { <app-chip tono="bad">Rechazado</app-chip> }</td>
+                <td class="r nowrap">
+                  @if (p.estado === 'aprobado') {
+                    <button mat-button (click)="carnet(p)"><mat-icon>badge</mat-icon> Carnet</button>
+                    <button mat-button (click)="clave(p)"><mat-icon>key</mat-icon> Clave</button>
+                  } @else if (p.estado === 'pendiente') { <a mat-flat-button routerLink="/admin/profesores/solicitudes">Revisar</a> }
+                </td>
+              </tr>
+            } @empty { <tr><td colspan="6"><app-vacio>No hay profesores cargados.</app-vacio></td></tr> }
+          </tbody>
+        </table></div>
+      } @else {
+        @if (solicitudes().length) {
+          <div class="grid g2">
+            @for (s of solicitudes(); track s.id) {
+              <article class="card">
+                <div class="ch"><span class="tag" [class]="s.tipo === 'cambio' ? 'int' : 'ext'">{{ s.tipoTexto }}</span>
+                  <app-chip [tono]="s.estado === 'pendiente' ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'bad'">{{ s.estado === 'pendiente' ? 'Pendiente' : s.estado === 'aprobada' ? 'Aprobada' : 'Rechazada' }}</app-chip></div>
+                <h3>{{ s.profesor.nombre }}</h3>
+                <p class="muted sm" style="margin:2px 0 10px">{{ s.profesor.tipo === 'municipal' ? 'Dirección de Deportes' : 'Profesor externo' }} · enviada el {{ f(s.creadaEn) }}</p>
+                <p class="m0">{{ s.detalle }}</p>
+                @if (s.estado === 'pendiente') {
+                  <div class="cf">
+                    <button mat-stroked-button class="btn-bad" (click)="rechazar(s)"><mat-icon>close</mat-icon> Rechazar</button>
+                    <button mat-flat-button class="btn-ok" (click)="aprobar(s)"><mat-icon>check</mat-icon> Aprobar</button>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        } @else { <div class="card"><app-vacio>No hay solicitudes.</app-vacio></div> }
+      }
+    </mat-tab-nav-panel>
+  

@@ -1,0 +1,92 @@
+<app-ph titulo="Inicio" [sub]="hoy">
+  <a mat-flat-button routerLink="/admin/alta"><mat-icon>add</mat-icon> Nueva inscripción</a>
+</app-ph>
+
+<form class="qsearch" (ngSubmit)="buscar()">
+  <mat-form-field class="grande">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput placeholder="Buscar persona por DNI o apellido" name="q" [(ngModel)]="q" aria-label="Buscar persona">
+  </mat-form-field>
+  <button mat-flat-button class="lg">Buscar</button>
+</form>
+
+@if (d(); as d) {
+  <div class="grid g4">
+    <app-kpi titulo="Habilitados" [valor]="d.kpis.habilitados" sub="con el pago al día" tono="ok" icono="group" link="/admin/usuarios" />
+    <app-kpi titulo="Por aprobar" [valor]="d.kpis.porAprobar" sub="comprobantes de pago" tono="info" icono="payments" link="/admin/pagos" />
+    <app-kpi titulo="Vencen esta semana" [valor]="d.kpis.vencenSemana" sub="avisales antes" tono="warn" icono="schedule" link="/admin/pagos/proximo" />
+    <app-kpi titulo="Sin pagar" [valor]="d.kpis.sinPagar" sub="carnet inhabilitado" tono="bad" icono="error_outline" link="/admin/pagos/talonario" />
+  </div>
+
+  <div class="grid g2 mt">
+    <app-card titulo="Pendientes de aprobación">
+      <span acciones class="count">{{ d.pendientes.length }}</span>
+      @if (d.pendientes.length) {
+        <ul class="plist">
+          @for (x of d.pendientes.slice(0, 7); track $index) {
+            <li>
+              <span class="pi"><mat-icon>{{ icono[x.tipo] }}</mat-icon></span>
+              <span class="tx"><strong>{{ x.titulo }}</strong><small>{{ x.detalle }}@if (x.monto) { · {{ p(x.monto) }} }</small></span>
+              <a mat-stroked-button class="sm" [routerLink]="x.link">Revisar</a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-vacio>No hay nada pendiente.</app-vacio>
+      }
+    </app-card>
+
+    <app-card titulo="Personas por actividad">
+      <a acciones mat-stroked-button class="sm" routerLink="/admin/reportes">Ver reportes</a>
+      <app-barras-ocupacion [items]="barras()" />
+      <div class="mini2">
+        <div><small>Pileta</small><b>{{ d.pileta }}</b> inscripciones</div>
+        <div><small>Colonia</small><b>{{ d.colonia.ocupados }}</b> / {{ d.colonia.cupo }} lugares</div>
+      </div>
+    </app-card>
+  </div>
+
+  <div class="grid g2 mt">
+    <app-card titulo="Vencen en los próximos 7 días">
+      @if (d.proximos.length) {
+        <div class="tw flat">
+          <table class="t">
+            <thead><tr><th>Persona</th><th>Servicio</th><th>Vence</th><th></th></tr></thead>
+            <tbody>
+              @for (x of d.proximos.slice(0, 8); track $index) {
+                <tr>
+                  <td><a [routerLink]="['/admin/personas', x.personaId]">{{ x.apellido }}, {{ x.nombre }}</a></td>
+                  <td>{{ x.detalle }}</td>
+                  <td class="nowrap">{{ f(x.vence) }} <small class="muted">{{ cuando(x.vence) }}</small></td>
+                  <td class="r"><button mat-stroked-button class="sm" (click)="avisar(x)">Avisar</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <app-vacio>Nadie vence esta semana.</app-vacio>
+      }
+    </app-card>
+
+    <app-card titulo="Clases de mañana">
+      <a acciones mat-stroked-button class="sm" routerLink="/admin/calendario">Calendario</a>
+      <p class="muted sm fecha">{{ largo(d.maniana.fecha) }}</p>
+      @if (d.maniana.clases.length) {
+        <ul class="clist">
+          @for (a of d.maniana.clases; track a.id) {
+            <li>
+              <b>{{ a.horaDesde }}</b>
+              <span><strong>{{ a.nombre }}</strong><small>{{ a.profesor }} · {{ a.espacio }}</small></span>
+              <em>{{ a.inscriptos }}/{{ a.cupo }}</em>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-vacio>No hay clases.</app-vacio>
+      }
+    </app-card>
+  </div>
+} @else {
+  <app-card><app-cargando /></app-card>
+}

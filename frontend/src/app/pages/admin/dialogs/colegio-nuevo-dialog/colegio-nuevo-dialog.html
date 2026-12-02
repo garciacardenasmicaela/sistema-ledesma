@@ -1,0 +1,8 @@
+    <h2 mat-dialog-title>Nuevo colegio</h2>
+    <mat-dialog-content>
+      <mat-form-field style="width:100%"><mat-label>Nombre de la institución</mat-label><input matInput [(ngModel)]="nombre" required></mat-form-field>
+      <mat-form-field style="width:100%"><mat-label>Contacto</mat-label><input matInput [(ngModel)]="contacto" placeholder="Teléfono o email"></mat-form-field>
+      <p class="err">{{ error() }}</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-button mat-dialog-close>Cancelar</button><button mat-flat-button (click)="crear()">Crear y generar link</button></mat-dialog-actions>
+  

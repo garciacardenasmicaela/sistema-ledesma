@@ -1,0 +1,28 @@
+    <app-ph [titulo]="'Hola, ' + primerNombre()" sub="Estas son tus clases en el complejo." />
+    @if (pendientes()) {
+      <div class="alert info"><mat-icon>schedule</mat-icon><span>Tenés {{ pendientes() }} pedido(s) esperando la aprobación de administración.</span><a mat-stroked-button routerLink="/profe/horarios">Ver</a></div>
+    }
+    <div class="grid g2">
+      @for (a of clases(); track a.id) {
+        <article class="card act">
+          <div class="ch"><h3>{{ a.nombre }}</h3><span class="tag" [class]="a.tipo === 'interna' ? 'int' : 'ext'">{{ a.tipo === 'interna' ? 'Interna' : 'Externa' }}</span></div>
+          <ul class="meta"><li><mat-icon>schedule</mat-icon>{{ a.horario }}</li><li><mat-icon>stadium</mat-icon>{{ a.espacio }}</li></ul>
+          <div class="cupo"><span>Alumnos</span><b>{{ a.inscriptos }} / {{ a.cupo }}</b></div>
+          <i class="pbar"><b [style.width.%]="pct(a)" [class.hi]="pct(a) >= 85" [class.full]="pct(a) >= 100"></b></i>
+          @if (a.sinPagar) { <div class="alert warn m0" style="margin-top:12px"><mat-icon>warning</mat-icon><span>{{ a.sinPagar }} alumno(s) sin la cuota del mes.</span></div> }
+          <div class="cf">
+            <button mat-stroked-button (click)="descargar(a)"><mat-icon>download</mat-icon> Descargar listado</button>
+            <a mat-flat-button [routerLink]="['/profe/alumnos', a.id]"><mat-icon>group</mat-icon> Ver alumnos</a>
+          </div>
+        </article>
+      } @empty { <div class="card">@if (cargando()) { <app-cargando /> } @else { <app-vacio>Todavía no tenés clases asignadas.</app-vacio> }</div> }
+    </div>
+    <app-card titulo="Tu semana" class="mt">
+      <div class="week">
+        @for (d of semana(); track d.dia) {
+          <div class="wd" [class.off]="!d.clases.length"><b>{{ d.dia }}</b>
+            @for (c of d.clases; track c.id) { <span>{{ c.horaDesde }} · {{ c.nombre }}</span> } @empty { <small>Libre</small> }</div>
+        }
+      </div>
+    </app-card>
+  

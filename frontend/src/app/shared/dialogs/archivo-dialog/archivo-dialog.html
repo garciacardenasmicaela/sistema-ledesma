@@ -1,0 +1,10 @@
+    <h2 mat-dialog-title>{{ d.titulo }}</h2>
+    <mat-dialog-content>
+      @if (d.pdf) { <iframe [src]="seguro" title="Archivo" class="visor"></iframe> }
+      @else { <img [src]="seguro" alt="Archivo adjunto" class="visor-img"> }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <a mat-button [href]="seguro" target="_blank" rel="noopener">Abrir en otra pestaña</a>
+      <button mat-flat-button mat-dialog-close>Cerrar</button>
+    </mat-dialog-actions>
+  

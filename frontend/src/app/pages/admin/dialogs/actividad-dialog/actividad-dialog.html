@@ -1,0 +1,30 @@
+    <h2 mat-dialog-title>{{ a ? 'Editar actividad' : 'Nueva actividad' }}</h2>
+    <mat-dialog-content>
+      <div class="fg">
+        <mat-form-field class="full"><mat-label>Disciplina</mat-label>
+          <mat-select [(ngModel)]="m.nombre" name="n" required>
+            @for (d of disciplinas(); track d) { <mat-option [value]="d">{{ d }}</mat-option> }
+          </mat-select>
+          <mat-hint>Las disciplinas se agregan en Configuración.</mat-hint></mat-form-field>
+        <mat-form-field><mat-label>Tipo</mat-label>
+          <mat-select [(ngModel)]="m.tipo" name="t"><mat-option value="interna">Interna (profe de la Dirección)</mat-option><mat-option value="externa">Externa (cede espacio)</mat-option></mat-select></mat-form-field>
+        <mat-form-field><mat-label>Profesor</mat-label>
+          <mat-select [(ngModel)]="m.profesorId" name="p"><mat-option [value]="null">Sin profesor</mat-option>
+            @for (p of profes(); track p.id) { <mat-option [value]="p.id">{{ p.nombreCompleto }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field><mat-label>Espacio</mat-label>
+          <mat-select [(ngModel)]="m.espacioId" name="e">@for (e of catalogo.espaciosActivos(); track e.id) { <mat-option [value]="e.id">{{ e.nombre }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field><mat-label>Cupo</mat-label><input matInput type="number" min="1" [(ngModel)]="m.cupo" name="c"></mat-form-field>
+        <div class="full"><app-dias [(dias)]="m.dias" /></div>
+        <mat-form-field><mat-label>Desde</mat-label><input matInput type="time" [(ngModel)]="m.horaDesde" name="d"></mat-form-field>
+        <mat-form-field><mat-label>Hasta</mat-label><input matInput type="time" [(ngModel)]="m.horaHasta" name="h"></mat-form-field>
+      </div>
+      <p class="err">{{ error() }}</p>
+      <p class="muted sm m0">El sistema avisa si el horario se superpone con otra clase o un alquiler en el mismo espacio.</p>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+      @if (a) { <button mat-button class="btn-bad" (click)="eliminar()"><mat-icon>delete</mat-icon> Eliminar</button> }
+      <span class="grow"></span>
+      <button mat-button mat-dialog-close>Cancelar</button>
+      <button mat-flat-button (click)="guardar()" [disabled]="guardando()">{{ a ? 'Guardar cambios' : 'Crear actividad' }}</button>
+    </mat-dialog-actions>
+  

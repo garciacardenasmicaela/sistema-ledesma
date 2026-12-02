@@ -1,0 +1,23 @@
+/* Buscador grande (.qsearch del diseño): 48px de alto, borde de 10px */
+.qsearch { display: flex; gap: 10px; margin-bottom: 16px; align-items: flex-start; }
+.qsearch .grande { flex: 1; --mat-form-field-container-height: 48px; --mat-form-field-container-vertical-padding: 12px; --mat-form-field-outlined-container-shape: 10px; }
+.qsearch input { font-size: 1rem; }
+
+/* Pendientes (.plist) */
+.count { background: var(--bg); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .82rem; color: var(--muted); }
+.plist { list-style: none; margin: 0; padding: 0; }
+.plist li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.plist li:first-child { border-top: 0; padding-top: 0; }
+.pi { width: 36px; height: 36px; border-radius: 10px; background: #E6F0FF; color: var(--blue); display: grid; place-items: center; flex: none; }
+.pi mat-icon { width: 18px; height: 18px; font-size: 18px; }
+.tx { flex: 1; min-width: 0; }
+.tx strong { display: block; font-size: .92rem; }
+.tx small { display: block; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Pileta / colonia debajo de las barras (.mini2) */
+.mini2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .88rem; }
+.mini2 small { display: block; color: var(--muted); font-weight: 600; }
+.mini2 b { font-family: var(--head); font-size: 1.2rem; }
+
+.fecha { margin: -6px 0 10px; }
+.t a { font-weight: 600; }

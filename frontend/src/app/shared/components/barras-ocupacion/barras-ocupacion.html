@@ -1,0 +1,9 @@
+<ul class="bars">
+  @for (i of items(); track i.id) {
+    <li>
+      <span [title]="i.nombre">{{ i.nombre }}</span>
+      <i><b [style.width.%]="pct(i)" [class.hi]="pct(i) >= 85 && pct(i) < 100" [class.full]="pct(i) >= 100"></b></i>
+      <em>{{ i.valor }}/{{ i.maximo }}</em>
+    </li>
+  }
+</ul>

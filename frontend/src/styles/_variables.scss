@@ -1,0 +1,8 @@
+/* Colores, tipografías y radios del diseño original */
+:root {
+  --navy: #0A2A6B; --blue: #0966F8; --blue-d: #0753CC; --sun: #FBDD00; --ink: #1B2540; --muted: #5B6783; --line: #DDE5F2; --bg: #F3F6FB;
+  --ok: #0E8A45; --ok-bg: #E3F6EA; --warn: #8A6100; --warn-bg: #FFF4CC; --bad: #B42318; --bad-bg: #FDE7E5;
+  --info: #0A6E7A; --info-bg: #DDF4F6; --gray: #5B6783; --gray-bg: #EEF1F6; --r: 12px;
+  --head: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }

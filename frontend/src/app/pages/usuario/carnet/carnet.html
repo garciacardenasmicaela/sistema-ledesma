@@ -1,0 +1,19 @@
+    @if (mi.yo(); as u) {
+      <app-ph [titulo]="'Hola, ' + u.nombre" sub="Este es tu carnet del Complejo Ledesma." />
+      @if (aviso(); as a) {
+        <div class="alert" [class]="a.tono"><mat-icon>{{ a.icono }}</mat-icon><span>{{ a.texto }}</span>
+          @if (a.subir) { <a mat-flat-button routerLink="/mi/pagos">Subir comprobante</a> }</div>
+      }
+      <div class="carnet-wrap">
+        <div #carnet>
+          <app-carnet-persona [id]="u.id" [apellido]="u.apellido" [nombre]="u.nombre" [dni]="u.dni" [servicio]="u.servicio" [detalle]="u.detalle"
+            [token]="u.carnetToken" [estado]="u.estado" [habilitado]="u.habilitado" [vence]="u.vence" />
+        </div>
+        <div>
+          <h2>{{ u.habilitado ? 'Tu carnet está habilitado' : 'Tu carnet no está habilitado' }}</h2>
+          <p class="muted">{{ u.habilitado ? texto() + ' Mostralo en la entrada desde el celular o impreso.' : 'Cuando se registre tu pago, se habilita automáticamente.' }}</p>
+          <button mat-stroked-button (click)="impresion.imprimir(carnet, 'Mi carnet')" [disabled]="!u.habilitado"><mat-icon>print</mat-icon> Imprimir carnet</button>
+        </div>
+      </div>
+    } @else { <div class="card">@if (mi.error()) { <app-vacio>{{ mi.error() }}</app-vacio> } @else { <app-cargando /> }</div> }
+  

@@ -1,0 +1,8 @@
+    <h2 mat-dialog-title>{{ d.titulo }}</h2>
+    <mat-dialog-content>
+      <p class="m0">Entregale estos datos para que ingrese al sistema:</p>
+      <dl class="cred"><dt>Usuario</dt><dd>{{ d.usuario }}</dd><dt>Clave temporal</dt><dd>{{ d.claveTemporal }}</dd></dl>
+      <p class="muted sm m0">{{ d.nota || 'La primera vez que ingrese, el sistema le pide elegir una clave propia.' }}</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end"><button mat-flat-button mat-dialog-close>Listo</button></mat-dialog-actions>
+  

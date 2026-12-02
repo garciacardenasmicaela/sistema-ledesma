@@ -1,0 +1,101 @@
+    <a class="back" routerLink="/admin/usuarios"><mat-icon>arrow_back</mat-icon> Volver a usuarios</a>
+    @if (u(); as u) {
+      <app-ph [titulo]="u.apellido + ', ' + u.nombre" [sub]="'DNI ' + dniFmt(u.dni) + ' · ' + u.edad + ' años · ' + servicios()">
+        <app-estado [estado]="u.estado" />
+        <a mat-flat-button routerLink="/admin/alta" [queryParams]="{ dni: u.dni }"><mat-icon>add</mat-icon> Agregar servicio</a>
+        <button mat-stroked-button (click)="nuevaClave()"><mat-icon>key</mat-icon> Nueva clave</button>
+      </app-ph>
+      @for (b of banners(); track $index) { <div class="alert" [class]="b.tono"><mat-icon>{{ b.icono }}</mat-icon><span>{{ b.texto }}</span></div> }
+      @for (i of u.inscripciones; track i.id) {
+        @if (i.comprobantePendiente; as c) {
+          <div class="alert info"><mat-icon>upload_file</mat-icon><span>Subió un comprobante por {{ p(c.monto) }} el {{ f(c.fecha) }} ({{ i.detalle }}).</span><a mat-stroked-button routerLink="/admin/pagos">Revisar</a></div>
+        }
+      }
+      <div class="ficha">
+        <div class="stack">
+          <app-card titulo="Datos personales">
+<div acciones><button mat-stroked-button (click)="editar()"><mat-icon>edit</mat-icon> Editar</button></div>            <dl class="dl">
+              <dt>DNI</dt><dd>{{ dniFmt(u.dni) }}</dd>
+              <dt>Fecha de nacimiento</dt><dd>{{ f(u.fechaNacimiento) }} ({{ u.edad }} años)</dd>
+              <dt>Domicilio</dt><dd>{{ u.domicilio || '—' }}</dd>
+              <dt>Obra social</dt><dd>{{ u.obraSocial || '—' }}</dd>
+              <dt>Teléfono de contacto</dt><dd>{{ u.telefono }} <small class="muted">({{ u.telefonoDe }})</small></dd>
+              <dt>Discapacidad</dt>
+              <dd>@if (u.discapacidad) { Sí · {{ u.tipoDiscapacidad }} ·
+                  @if (u.tieneCertificado) { <a href="" (click)="$event.preventDefault(); verCertificado()">ver certificado</a> } @else { <span class="badc">falta el certificado</span> }
+                } @else { No }</dd>
+              @if (!u.discapacidad) {
+                <dt>Autorizada por el director</dt>
+                <dd>@if (u.autorizadaDirector) { <b class="okc">Sí · no paga</b> <button mat-button class="sm" (click)="autorizar(false)">Quitar</button> }
+                    @else { No <button mat-button class="sm" (click)="autorizar(true)">Autorizar</button> }</dd>
+              }
+            </dl>
+          </app-card>
+
+          @if (u.inscripciones.length) {
+            <section class="card cuota">
+              <div class="ch">
+                <h2><mat-icon>receipt_long</mat-icon> Cuota básica de {{ mesActual }}</h2>
+                @if (u.discapacidad || u.autorizadaDirector) { <span class="okc">Sin cargo</span> }
+                @else { <span class="pmw"><span class="muted sm">¿Pagó?</span><app-pago-mes [pago]="!!u.cuotaMes" (cambio)="cuotaMes($event)" /></span> }
+              </div>
+              @if (!u.discapacidad && !u.autorizadaDirector) {
+                <p class="muted sm m0">{{ p(u.cuotaTotal ?? 0) }} por mes{{ u.cuotaPct ? ' (con ' + u.cuotaPct + '% de descuento)' : '' }}. Incluye todas sus actividades; pileta y colonia se pagan aparte. Sin la cuota del mes el carnet no habilita.</p>
+              }
+            </section>
+          }
+          @for (i of u.inscripciones; track i.id) {
+            <section class="card">
+              <div class="ch">
+                <h2>{{ i.servicio !== 'actividad' ? i.detalle : i.actividad ? 'Actividad · ' + i.detalle : 'Actividades · todavía no está en ninguna clase' }}</h2>
+                @if (i.estado !== 'exento' && i.servicio !== 'actividad') {
+                  <button mat-flat-button (click)="pagar(i)"><mat-icon>payments</mat-icon> Registrar pago</button>
+                }
+              </div>
+              <dl class="dl">
+                <dt>Estado</dt><dd><app-estado [estado]="i.estado" />@if (i.vence && i.servicio !== 'actividad') { <span class="muted sm"> · vence {{ f(i.vence) }} ({{ cuando(i.vence) }})</span> }</dd>
+                @if (i.actividad; as a) {
+                  <dt>Horario</dt><dd>{{ horarioTxt(a) }}</dd>
+                  <dt>Espacio</dt><dd>{{ a.espacio }}</dd>
+                  <dt>Profesor</dt><dd>{{ a.profesor || '—' }}</dd>
+                }
+                @if (i.integrantes.length) { <dt>Integrantes</dt><dd>@for (x of i.integrantes; track $index) { {{ x }}<br> }</dd> }
+                @if (i.servicio === 'colonia') { <dt>Chicos</dt><dd>{{ i.hermanos }}</dd> }
+                @if (i.servicio !== 'actividad' && !u.discapacidad) {
+                  <dt>Descuento</dt>
+                  <dd>@if (i.descuentoPct) { {{ i.descuentoNombre }} (−{{ i.descuentoPct }}%)@if (i.autorizadoPor) { · autorizó {{ i.autorizadoPor }} }
+                        @if (i.tieneDescuentoArchivo) { · <a href="" (click)="$event.preventDefault(); verDescuento(i)">ver comprobante</a> } } @else { Sin descuento }</dd>
+                }
+                <dt>Importe</dt><dd><b>{{ importe(i) }}</b></dd>
+                <dt>Fecha de alta</dt><dd>{{ f(i.creadaEn) }}</dd>
+              </dl>
+              @if (i.servicio !== 'actividad' && !u.discapacidad) {
+                <h3 class="mt" style="margin-bottom:8px">Historial de pagos</h3>
+                @if (i.pagos.length) {
+                  <div class="tw flat"><table class="t">
+                    <thead><tr><th>Fecha</th><th>Importe</th><th>Medio</th><th>Registró</th><th></th></tr></thead>
+                    <tbody>@for (x of i.pagos; track x.id) {
+                      <tr><td>{{ f(x.fecha) }}</td><td>{{ p(x.monto) }}</td><td>{{ x.medio }}</td><td>{{ x.registradoPor || '—' }}</td>
+                        <td class="r">@if (x.tieneArchivo) { <button mat-button (click)="verPago(x.id)">Comprobante</button> }</td></tr>
+                    }</tbody>
+                  </table></div>
+                } @else { <app-vacio>Sin pagos registrados.</app-vacio> }
+              }
+            </section>
+          } @empty {
+            <section class="card"><app-vacio>No tiene inscripciones activas.</app-vacio></section>
+          }
+        </div>
+        <div>
+          <app-card titulo="Carnet" class="sticky">
+<div acciones><button mat-stroked-button (click)="imprimir()" [disabled]="!u.habilitado"><mat-icon>print</mat-icon> Imprimir</button></div>            <div #carnet>
+              <app-carnet-persona [id]="u.id" [apellido]="u.apellido" [nombre]="u.nombre" [dni]="u.dni" [servicio]="u.servicio" [detalle]="u.detalle"
+                [token]="u.carnetToken" [estado]="u.estado" [habilitado]="u.habilitado" [vence]="u.vence" />
+            </div>
+            @if (!u.habilitado) { <p class="muted sm" style="text-align:center;margin:12px 0 0">Se puede imprimir cuando el pago esté al día.</p> }
+            <div class="cf"><button mat-button (click)="regenerar()"><mat-icon>autorenew</mat-icon> Perdió el carnet: QR nuevo</button></div>
+          </app-card>
+        </div>
+      </div>
+    } @else { <div class="card">@if (error()) { <app-vacio>{{ error() }}</app-vacio> } @else { <app-cargando /> }</div> }
+  

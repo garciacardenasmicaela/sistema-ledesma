@@ -1,0 +1,9 @@
+    .col h3 { font-size: 1.02rem; }
+    .howto { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+    .howto div { background: #fff; border: 1px dashed #C9D4E8; border-radius: 14px; padding: 14px; font-size: .86rem; color: var(--muted); }
+    .howto b { display: block; color: var(--ink); margin-bottom: 4px; }
+    .doc table { width: 100%; border-collapse: collapse; margin: 14px 0; } .doc th, .doc td { border: 1px solid #D7DFEC; padding: 7px 10px; text-align: left; font-size: .88rem; }
+    .doc th { background: #F4F7FC; } .doc header { display: flex; gap: 12px; align-items: center; border-bottom: 2px solid var(--navy); padding-bottom: 10px; }
+    .doc header img { width: 44px; } .doc header small { display: block; color: var(--muted); font-size: .75rem; }
+    @media (max-width: 900px) { .howto { grid-template-columns: 1fr 1fr; } }
+  

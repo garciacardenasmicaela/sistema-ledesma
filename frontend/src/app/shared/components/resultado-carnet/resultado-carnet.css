@@ -1,0 +1,8 @@
+    .res { border-radius: 20px; padding: 28px 24px; text-align: center; color: #fff; }
+    .res.ok { background: #0E8A45; } .res.bad { background: #B42318; } .res.info { background: #0A6E7A; }
+    .ico { width: 56px; height: 56px; font-size: 56px; }
+    .big { font-family: var(--head); font-size: 1.9rem; font-weight: 800; letter-spacing: .02em; margin-top: 6px; }
+    .nom { font-family: var(--head); font-size: 1.35rem; margin-top: 12px; } .dni { opacity: .9; }
+    ul { list-style: none; padding: 0; margin: 14px 0 0; } li { margin: 4px 0; }
+    .sub { margin: 10px 0 0; opacity: .95; }
+  

@@ -1,0 +1,8 @@
+/* Estilos propios de este componente (los comunes están en src/styles) */
+h1 { display: flex; align-items: center; gap: 2px; }
+.q { color: var(--muted); width: 36px; height: 36px; padding: 6px; }
+.ayuda { background: #EAF1FE; color: #0B3F8F; border-radius: 12px; padding: 12px 14px 6px; margin: -4px 0 16px; font-size: .9rem; }
+.ayuda strong { display: flex; align-items: center; gap: 6px; }
+.ayuda ul { margin: 8px 0 4px; padding-left: 20px; display: grid; gap: 4px; }
+.ayuda button { float: right; }
+.ayuda::after { content: ''; display: block; clear: both; }

@@ -1,0 +1,6 @@
+    .pub { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(180deg, rgba(6,28,84,.35), rgba(6,28,84,.75)), url('/foto-complejo-ledesma.jpg') center / cover; }
+    .box { max-width: 460px; display: flex; flex-direction: column; gap: 6px; }
+    .pub .box { width: min(460px, 100%); border-radius: 22px; padding: 28px; }
+    .sys { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+    p.muted { margin: 4px 0 14px; } mat-form-field { width: 100%; }
+  

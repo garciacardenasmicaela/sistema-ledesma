@@ -1,0 +1,37 @@
+<app-ph titulo="Historiales" sub="Al terminar cada año y cada temporada, el sistema guarda todo en un PDF (y un CSV para Excel) y limpia la base.">
+  @if (opciones().length > 1) {
+    <mat-form-field appearance="outline" class="filtro" subscriptSizing="dynamic"><mat-label>Mostrar</mat-label>
+      <mat-select [ngModel]="tipo()" (ngModelChange)="tipo.set($event)">
+        <mat-option value="">Todo</mat-option>
+        @for (t of opciones(); track t) { <mat-option [value]="t">{{ info(t).texto }}</mat-option> }
+      </mat-select></mat-form-field>
+  }
+</app-ph>
+
+@if (cargando()) {
+  <app-cargando texto="Buscando historiales…" />
+} @else if (!lista().length) {
+  <app-card>
+    <app-vacio>Todavía no se cerró ningún período. El primero aparece solo cuando termine la temporada de verano o el año.</app-vacio>
+  </app-card>
+} @else {
+  @for (g of grupos(); track g[0]) {
+    <app-card [titulo]="g[0]" [sub]="g[1].length + ' archivo' + (g[1].length === 1 ? '' : 's')" class="mb">
+      <ul class="lista" role="list">
+        @for (h of g[1]; track h.id) {
+          <li>
+            <span class="ico"><mat-icon>{{ info(h.tipo).icono }}</mat-icon></span>
+            <span class="tx"><strong>{{ h.titulo }}</strong><small class="muted">{{ h.resumen }}</small></span>
+            <button mat-flat-button class="sm" (click)="svc.descargar(h, 'pdf')"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+            @if (h.csv) { <button mat-stroked-button class="sm" (click)="svc.descargar(h, 'csv')"><mat-icon>table_view</mat-icon> Excel</button> }
+          </li>
+        }
+      </ul>
+    </app-card>
+  }
+}
+
+<div class="alert info"><mat-icon>info</mat-icon><span>
+  <strong>Cuándo se cierra cada cosa:</strong> pileta y colonia, al día siguiente del fin de la temporada (las inscripciones se dan de baja solas).
+  Pagos, actividades, colegios, pedidos de profes y alquileres, el 1 de enero. Para abrir la temporada nueva solo cargá las fechas en "Pileta y colonia".
+</span></div>

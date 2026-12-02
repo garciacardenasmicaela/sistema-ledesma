@@ -1,0 +1,71 @@
+<app-ph titulo="Pileta y colonia" sub="Fechas, cupo e inscripción de cada temporada de verano. Para inscribir a alguien usá Nueva inscripción." />
+@if (cat()) {
+  <div class="temps">
+    @for (t of temporadas(); track t.tipo) {
+      <section class="card temp" [class.cerrada]="!t.abierta">
+        <header>
+          <span class="ico" [class.col]="t.tipo === 'colonia'"><mat-icon>{{ t.tipo === 'pileta' ? 'pool' : 'child_care' }}</mat-icon></span>
+          <div class="tt">
+            <h2>{{ t.tipo === 'pileta' ? 'Pileta' : 'Colonia de verano' }}</h2>
+            <small class="muted">{{ t.nombre }}</small>
+          </div>
+          <mat-slide-toggle [checked]="t.abierta" (change)="alternar(t, $event.checked); $event.source.checked = t.abierta" labelPosition="before">
+            <span class="est" [class.on]="t.abierta">{{ t.abierta ? 'Inscripción abierta' : 'Inscripción cerrada' }}</span>
+          </mat-slide-toggle>
+        </header>
+
+        @let m = momento(t);
+        <p class="momento" [class]="m.tono"><mat-icon>{{ m.icono }}</mat-icon> {{ m.texto }}</p>
+
+        <!-- números -->
+        @if (t.tipo === 'pileta') {
+          <div class="nums">
+            <div><b>{{ s()?.temporadas?.pileta?.inscripciones ?? '—' }}</b><small>inscriptos</small></div>
+            <div><b>{{ s()?.temporadas?.pileta?.familiares ?? '—' }}</b><small>grupos familiares</small></div>
+            <div><b>{{ s()?.temporadas?.pileta?.temporada ?? '—' }}</b><small>pagan la temporada entera</small></div>
+          </div>
+        } @else {
+          <div class="cupo">
+            <div class="cupo-top"><span><b>{{ t.ocupados ?? 0 }}</b> de {{ t.cupo }} lugares ocupados</span><span class="muted">Quedan <b>{{ (t.cupo ?? 0) - (t.ocupados ?? 0) }}</b></span></div>
+            <i class="pbar big"><b [style.width.%]="pct(t)" [class.hi]="pct(t) >= 85" [class.full]="pct(t) >= 100"></b></i>
+            <small class="muted">{{ s()?.temporadas?.colonia?.familiasConHermanos ?? 0 }} familias con hermanos · cuando se llena, el sistema no deja inscribir más.</small>
+          </div>
+        }
+
+        <!-- fechas -->
+        @let v = valor(t);
+        <div class="fechas">
+          <h3>Fechas de la temporada</h3>
+          <div class="fg3" [class.dos]="t.tipo === 'pileta'">
+            <mat-form-field subscriptSizing="dynamic"><mat-label>Empieza</mat-label>
+              <input matInput type="date" [value]="v.inicio" (input)="cambiar(t, 'inicio', $any($event.target).value)"></mat-form-field>
+            <mat-form-field subscriptSizing="dynamic"><mat-label>Termina</mat-label>
+              <input matInput type="date" [value]="v.fin" [min]="v.inicio" (input)="cambiar(t, 'fin', $any($event.target).value)"></mat-form-field>
+            @if (t.tipo === 'colonia') {
+              <mat-form-field subscriptSizing="dynamic"><mat-label>Cupo de chicos</mat-label>
+                <input matInput type="number" min="1" [value]="v.cupo" (input)="cambiar(t, 'cupo', $any($event.target).value)"></mat-form-field>
+            }
+          </div>
+          @if (hayCambios(t)) {
+            <div class="acc">
+              <button mat-button (click)="descartar(t)">Descartar</button>
+              <button mat-flat-button (click)="guardarFechas(t)" [disabled]="guardando() === t.tipo"><mat-icon>check</mat-icon> {{ guardando() === t.tipo ? 'Guardando…' : 'Guardar' }}</button>
+            </div>
+          }
+          <p class="nota"><mat-icon>auto_mode</mat-icon><span>Al día siguiente del fin se cierra sola: guarda el historial (en <a routerLink="/admin/historiales">Historiales</a>) y da de baja a los inscriptos. Para la próxima, solo cargá las fechas nuevas.</span></p>
+        </div>
+      </section>
+    }
+  </div>
+
+  <section class="card precios">
+    <div class="ph2"><h2>Precios de verano</h2><a mat-button routerLink="/admin/tarifas"><mat-icon>edit</mat-icon> Cambiar precios</a></div>
+    <div class="cols">
+      <div><h3><mat-icon>pool</mat-icon> Pileta</h3>
+        <dl>@for (x of tarifasPileta(); track x.codigo) { <dt>{{ x.concepto.replace('Pileta · ', '') }}</dt><dd>{{ p(x.precio) }}</dd> }</dl></div>
+      <div><h3><mat-icon>child_care</mat-icon> Colonia</h3>
+        <dl>@for (x of tarifasColonia(); track x.codigo) { <dt>{{ x.concepto.replace('Colonia de verano · ', '') }}</dt><dd>{{ p(x.precio) }}</dd> }</dl></div>
+    </div>
+    <p class="nota"><mat-icon>info</mat-icon><span>Además, cada persona paga la <b>cuota básica de {{ p(cuotaBasica()) }} por mes</b> (salvo discapacidad o autorizados por el director).</span></p>
+  </section>
+}

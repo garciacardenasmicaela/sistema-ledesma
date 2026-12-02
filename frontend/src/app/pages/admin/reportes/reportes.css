@@ -1,0 +1,12 @@
+    .stackbar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #EEF1F5; }
+    .lg { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: .86rem; } .lg span { display: inline-flex; align-items: center; gap: 6px; }
+    .lg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .sb-aldia, .sb-pago { background: #18A058; } .sb-proximo { background: #E8A300; } .sb-vencido, .sb-nopago { background: #D92D20; }
+    .sb-pendiente { background: #98A2B3; } .sb-exento { background: #11909C; }
+    .sb-pago { background: #4CC38A; } .sb-nopago { background: #F97066; }
+  
+
+/* Pagos del mes / comprobantes (.mini2 del diseño) */
+.mini2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .88rem; }
+.mini2 small { display: block; color: var(--muted); font-weight: 600; }
+.mini2 b { font-family: var(--head); font-size: 1.2rem; }

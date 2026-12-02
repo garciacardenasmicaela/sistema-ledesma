@@ -1,0 +1,44 @@
+    <app-ph titulo="Disciplinas y horarios" sub="Elegí una disciplina del complejo y pedí tu horario, o cambiá uno que ya tenés. Administración lo aprueba." />
+    <div class="grid g2">
+      <app-card titulo="Tus disciplinas">
+        @if (clases().length) {
+          <div class="tw flat"><table class="t">
+            <thead><tr><th>Disciplina</th><th>Días y horario</th><th>Espacio</th></tr></thead>
+            <tbody>@for (a of clases(); track a.id) { <tr><td><strong>{{ a.nombre }}</strong></td><td>{{ a.horario }}</td><td>{{ a.espacio }}</td></tr> }</tbody>
+          </table></div>
+        } @else { <app-vacio>Todavía no tenés disciplinas.</app-vacio> }
+      </app-card>
+      <app-card titulo="Hacer un pedido">
+        <mat-button-toggle-group [value]="tipo()" (change)="tipo.set($event.value)" class="mb" aria-label="Tipo de pedido">
+          <mat-button-toggle value="cambio" [disabled]="!clases().length">Cambio de horario</mat-button-toggle>
+          <mat-button-toggle value="nueva">Nuevo horario</mat-button-toggle>
+        </mat-button-toggle-group>
+        <div class="fg">
+          @if (tipo() === 'cambio') {
+            <mat-form-field class="full"><mat-label>Disciplina</mat-label>
+              <mat-select [(ngModel)]="m.actividadId">@for (a of clases(); track a.id) { <mat-option [value]="a.id">{{ a.nombre }} ({{ a.horario }})</mat-option> }</mat-select></mat-form-field>
+          } @else {
+            <mat-form-field class="full"><mat-label>Disciplina</mat-label>
+              <mat-select [(ngModel)]="m.nombre">@for (d of catalogo.catalogo()?.disciplinas ?? []; track d.id) { <mat-option [value]="d.nombre">{{ d.nombre }}</mat-option> }</mat-select>
+              <mat-hint>¿No está la tuya? Pedile a administración que la agregue.</mat-hint></mat-form-field>
+            <mat-form-field><mat-label>Espacio</mat-label>
+              <mat-select [(ngModel)]="m.espacioId">@for (e of catalogo.espaciosActivos(); track e.id) { <mat-option [value]="e.id">{{ e.nombre }}</mat-option> }</mat-select></mat-form-field>
+            <mat-form-field><mat-label>Cupo</mat-label><input matInput type="number" min="1" [(ngModel)]="m.cupo"></mat-form-field>
+          }
+          <div class="full"><app-dias [(dias)]="m.dias" /></div>
+          <mat-form-field><mat-label>Desde</mat-label><input matInput type="time" [(ngModel)]="m.horaDesde"></mat-form-field>
+          <mat-form-field><mat-label>Hasta</mat-label><input matInput type="time" [(ngModel)]="m.horaHasta"></mat-form-field>
+        </div>
+        <p class="err">{{ error() }}</p>
+        <button mat-flat-button (click)="enviar()" [disabled]="enviando()"><mat-icon>send</mat-icon> Enviar a administración</button>
+      </app-card>
+    </div>
+    <app-card titulo="Mis pedidos" class="mt">
+      @if (pedidos().length) {
+        <ul class="clist">@for (s of pedidos(); track s.id) {
+          <li><span><strong>{{ s.tipoTexto }}</strong><small>{{ s.detalle }} · {{ f(s.creadaEn) }}</small></span>
+            <app-chip [tono]="s.estado === 'pendiente' ? 'warn' : s.estado === 'aprobada' ? 'ok' : 'bad'">{{ s.estado === 'pendiente' ? 'Pendiente' : s.estado === 'aprobada' ? 'Aprobada' : 'Rechazada' }}</app-chip></li>
+        }</ul>
+      } @else { <app-vacio>Todavía no hiciste pedidos.</app-vacio> }
+    </app-card>
+  

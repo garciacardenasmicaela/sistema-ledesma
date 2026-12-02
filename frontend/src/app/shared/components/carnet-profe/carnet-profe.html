@@ -1,0 +1,4 @@
+    <app-carnet tipo="Profesor" [nombre]="p().nombreCompleto" [dniNum]="p().dni" etiqueta="Disciplinas" [detalle]="p().disciplinas.join(', ') || '—'"
+      [qrTexto]="'Complejo Deportivo Ledesma · Profesor ' + p().nombreCompleto + ' · DNI ' + p().dni" [foto]="p().foto ? '/api/fotos/' + p().foto : null"
+      [numero]="p().tipo === 'municipal' ? 'Dirección de Deportes' : 'Profesor externo'" leyenda="Carnet de profesor" />
+  

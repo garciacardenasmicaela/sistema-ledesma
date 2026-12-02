@@ -1,0 +1,65 @@
+<app-ph titulo="Configuración" sub="Lo que el complejo puede cambiar solo, sin tocar el sistema." />
+
+<div class="links">
+  <a mat-stroked-button routerLink="/admin/tarifas"><mat-icon>sell</mat-icon> Tarifas y descuentos</a>
+  <a mat-stroked-button routerLink="/admin/temporadas"><mat-icon>pool</mat-icon> Fechas y cupos de pileta y colonia</a>
+  <a mat-stroked-button routerLink="/admin/equipo"><mat-icon>manage_accounts</mat-icon> Cuentas del equipo</a>
+</div>
+
+<div class="grid g2">
+  <app-card titulo="Disciplinas" sub="Las que ofrece el complejo. Los profes eligen de esta lista para pedir horarios" class="full">
+    <div class="chips">
+      @for (d of disciplinas(); track d.id) {
+        @if (editandoDisc() === d.id) {
+          <span class="chip ed"><input class="in" [(ngModel)]="nombreDisc" maxlength="80" (keyup.enter)="guardarDisc(d)" aria-label="Nombre de la disciplina">
+            <button mat-icon-button (click)="guardarDisc(d)" aria-label="Guardar"><mat-icon>check</mat-icon></button>
+            <button mat-icon-button (click)="editandoDisc.set(null)" aria-label="Cancelar"><mat-icon>close</mat-icon></button></span>
+        } @else {
+          <span class="chip" [class.baja]="!d.activa">{{ d.nombre }}
+            <button mat-icon-button (click)="editarDisc(d)" aria-label="Cambiar nombre"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="alternarDisc(d)" [attr.aria-label]="d.activa ? 'Dejar de ofrecer' : 'Volver a ofrecer'" [title]="d.activa ? 'Dejar de ofrecer' : 'Volver a ofrecer'"><mat-icon>{{ d.activa ? 'visibility_off' : 'visibility' }}</mat-icon></button></span>
+        }
+      } @empty { <span class="muted">Todavía no hay disciplinas. Agregá la primera.</span> }
+    </div>
+    <form class="fila" (ngSubmit)="agregarDisciplina()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Nueva disciplina</mat-label><input matInput [(ngModel)]="nuevaDisciplina" name="nd" maxlength="80" placeholder="Ej: Yoga"></mat-form-field>
+      <button mat-flat-button type="submit"><mat-icon>add</mat-icon> Agregar</button>
+    </form>
+  </app-card>
+
+  <app-card titulo="Espacios" sub="Canchas, salones y lugares donde hay clases o se alquila">
+    <ul class="lista" role="list">
+      @for (e of catalogo.catalogo()?.espacios ?? []; track e.id) {
+        <li [class.baja]="!e.activo">
+          <mat-icon>{{ e.activo ? 'stadium' : 'block' }}</mat-icon>
+          @if (editando() === e.id) {
+            <input class="in" [(ngModel)]="nombreEditado" maxlength="80" (keyup.enter)="guardarNombre(e)" aria-label="Nombre del espacio">
+            <button mat-flat-button class="sm" (click)="guardarNombre(e)">Guardar</button>
+            <button mat-button class="sm" (click)="editando.set(null)">Cancelar</button>
+          } @else {
+            <span class="tx">{{ e.nombre }} @if (!e.activo) { <small class="muted">(no se usa)</small> }</span>
+            <button mat-icon-button (click)="editar(e)" aria-label="Cambiar nombre"><mat-icon>edit</mat-icon></button>
+            <button mat-stroked-button class="sm" (click)="alternar(e)">{{ e.activo ? 'Dejar de usar' : 'Volver a usar' }}</button>
+          }
+        </li>
+      }
+    </ul>
+    <form class="fila" (ngSubmit)="agregar()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Nuevo espacio</mat-label><input matInput [(ngModel)]="nuevoEspacio" name="ne" maxlength="80"></mat-form-field>
+      <button mat-flat-button type="submit"><mat-icon>add</mat-icon> Agregar</button>
+    </form>
+  </app-card>
+
+  <app-card titulo="Datos del complejo" sub="Se muestran en la pantalla de ingreso y en los avisos">
+    <form class="form" (ngSubmit)="guardarAjustes()">
+      <mat-form-field appearance="outline"><mat-label>Teléfono de contacto</mat-label><input matInput [(ngModel)]="ajustes.telefono" name="t" maxlength="60"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Dirección</mat-label><input matInput [(ngModel)]="ajustes.direccion" name="d" maxlength="150"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Horario de atención</mat-label><input matInput [(ngModel)]="ajustes.horario" name="h" maxlength="150" placeholder="Lunes a viernes de 8 a 21"></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Mensaje de aviso de vencimiento (WhatsApp)</mat-label>
+        <textarea matInput [(ngModel)]="ajustes.mensajeVencimiento" name="m" rows="4" maxlength="450"></textarea>
+        <mat-hint>Usá {{ '{' }}nombre{{ '}' }}, {{ '{' }}servicio{{ '}' }} y {{ '{' }}vence{{ '}' }}: se completan solos.</mat-hint></mat-form-field>
+      <p class="ej"><small class="muted">Así se ve:</small><br>{{ ejemplo() }}</p>
+      <button mat-flat-button type="submit" [disabled]="guardando()"><mat-icon>save</mat-icon> {{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+    </form>
+  </app-card>
+</div>

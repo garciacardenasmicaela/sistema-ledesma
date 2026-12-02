@@ -1,0 +1,31 @@
+/* encabezado de página */
+.ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.ph p { margin: 4px 0 0; color: var(--muted); }
+.ph .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ph .acts:empty { display: none; }
+
+/* tarjetas y grillas */
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.card.flat { padding: 0; overflow: hidden; }
+.ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.ch h2, .ch h3 { margin: 0; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stack { display: grid; gap: 16px; align-content: start; }
+.ficha { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+.sticky { position: sticky; top: 12px; }
+.cf { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+@media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ficha { grid-template-columns: 1fr; } .sticky { position: static; } }
+@media (max-width: 700px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } h1 { font-size: 1.35rem; } .card { padding: 16px; } }
+
+/* formularios */
+.fg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+.fg .full { grid-column: 1 / -1; }
+.fg mat-form-field { width: 100%; }
+@media (max-width: 700px) { .fg { grid-template-columns: 1fr; } }
+.lbl { font-size: .86rem; font-weight: 600; color: var(--ink); margin: 16px 0 8px; }
+.err { color: var(--bad); font-weight: 600; font-size: .9rem; min-height: 1.2em; margin: 8px 0; }
+.err:empty { display: none; }
+.toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.toolbar mat-form-field { min-width: 200px; }
+.toolbar .search { flex: 1; min-width: 240px; }

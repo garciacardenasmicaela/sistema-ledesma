@@ -1,0 +1,71 @@
+<app-ph titulo="Alquiler de canchas y espacios" sub="Cada reserva lleva nota de pedido y comprobante. El sistema avisa si el horario está ocupado.">
+  <button mat-flat-button (click)="nueva()"><mat-icon>add</mat-icon> Nueva reserva</button>
+</app-ph>
+
+<app-card titulo="Reservas" [sub]="'Año ' + anio + ' · ' + lista().length + ' reserva' + (lista().length === 1 ? '' : 's')">
+  <div acciones class="resumen">
+    <span class="pill hoy">Hoy · {{ cuenta().hoy }}</span>
+    <span class="pill proximo">Próximas · {{ cuenta().proximo }}</span>
+    <span class="pill paso">Ya pasaron · {{ cuenta().paso }}</span>
+  </div>
+
+  @if (cargando()) {
+    <app-cargando texto="Cargando reservas…" />
+  } @else if (!lista().length) {
+    <app-vacio>No hay reservas este año. <button mat-button (click)="nueva()">Cargar la primera</button></app-vacio>
+  } @else {
+    <!-- se ven 10 y el resto se recorre con scroll -->
+    <ul class="alq" role="list">
+      @for (x of lista(); track x.id) {
+        <li [class]="x.cuando" [class.cancelada]="x.estado === 'cancelada'">
+          <div class="fecha" [attr.aria-label]="f(x.fecha)">
+            <small>{{ dia(x.fecha) }}</small>
+            <b>{{ x.fecha.slice(8, 10) }}</b>
+            <small>{{ mes(x.fecha) }}</small>
+          </div>
+
+          <div class="info">
+            <span class="badge" [class]="x.cuando">{{ etiqueta[x.cuando] }}@if (x.cuando === 'proximo') { · {{ cuando(x.fecha) }} }</span>
+            <strong>{{ x.nombre }}</strong>
+            <span class="det"><mat-icon>place</mat-icon>{{ x.espacio }} <i>·</i> <mat-icon>schedule</mat-icon>{{ x.horaDesde }} a {{ x.horaHasta }}</span>
+            <small class="muted">DNI/CUIT {{ dniFmt(x.dni) }} · {{ x.contacto }}</small>
+          </div>
+
+          <div class="docs">
+            <button mat-icon-button [disabled]="!x.tieneNota" (click)="ver(x, 'nota')" [matTooltip]="x.tieneNota ? 'Ver nota de pedido' : 'Sin nota'" aria-label="Nota de pedido">
+              <mat-icon [class.okc]="x.tieneNota">description</mat-icon>
+            </button>
+            <button mat-icon-button [disabled]="!x.tieneComprobante" (click)="ver(x, 'comprobante')" [matTooltip]="x.tieneComprobante ? 'Ver comprobante' : 'Sin comprobante'" aria-label="Comprobante">
+              <mat-icon [class.okc]="x.tieneComprobante">receipt_long</mat-icon>
+            </button>
+          </div>
+
+          <div class="estado">
+            <app-chip [tono]="tono[x.estado]">{{ x.estadoTexto }}</app-chip>
+            <div class="acc">
+              @if (x.estado === 'falta_comprobante') { <button mat-stroked-button class="sm" (click)="subir(x)"><mat-icon>upload</mat-icon> Comprobante</button> }
+              @if (x.estado === 'confirmada' || x.estado === 'falta_comprobante') { <button mat-button class="sm btn-bad" (click)="cancelar(x)">Cancelar</button> }
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+    @if (lista().length > 10) { <p class="pie muted"><mat-icon>swap_vert</mat-icon> Deslizá para ver las otras {{ lista().length - 10 }} reservas</p> }
+  }
+</app-card>
+
+<app-card titulo="Historial por año" sub="Al terminar cada año, sus reservas se guardan en un PDF y salen de la lista." class="mt">
+  @if (historial().length) {
+    <ul class="anios" role="list">
+      @for (h of historial(); track h.anio) {
+        <li>
+          <span class="ico"><mat-icon>picture_as_pdf</mat-icon></span>
+          <span class="tx"><strong>Alquileres {{ h.anio }}</strong><small class="muted">{{ h.cantidad }} reservas · {{ h.realizadas }} realizadas · {{ h.canceladas }} canceladas</small></span>
+          <button mat-stroked-button class="sm" (click)="descargar(h.anio)"><mat-icon>download</mat-icon> Descargar PDF</button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-vacio>Todavía no hay años cerrados. El {{ anio + 1 }} se genera solo el PDF de {{ anio }}.</app-vacio>
+  }
+</app-card>
